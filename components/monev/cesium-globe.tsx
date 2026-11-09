@@ -489,6 +489,9 @@ export default function CesiumGlobe({
         new Cesium.UrlTemplateImageryProvider({
           url: tile.url,
           credit: tile.credit,
+          /* cegah tile placeholder "Map data not yet available"
+             saat zoom melebihi cakupan citra Esri */
+          maximumLevel: 17,
         })
       );
       /* label nama tempat + garis jalan di atas citra satelit */
