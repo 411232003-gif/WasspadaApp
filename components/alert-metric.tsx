@@ -12,7 +12,7 @@ export function AlertMetric() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium uppercase text-fg-muted">
-            Level Peringatan
+            Status Peringatan
           </p>
           <p
             className="mt-1 text-2xl font-bold"
@@ -20,7 +20,9 @@ export function AlertMetric() {
           >
             {alertConfig.shortLabel}
           </p>
-          <p className="text-xs text-fg-muted">Status lokasi saat ini</p>
+          <p className="text-xs text-fg-muted">
+            Status keselamatan di dekat lokasimu — gabungan gunung api & gempa
+          </p>
         </div>
         <div
           className="rounded-xl p-3 glow-ring"

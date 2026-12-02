@@ -16,8 +16,7 @@ const ROMAN_TO_INT: Record<string, number> = {
 };
 
 function romanLevelToLabel(level: number) {
-  const labels = ["I", "II", "III", "IV"];
-  return `Level ${labels[level - 1]}`;
+  return ["Normal", "Waspada", "Siaga", "Awas"][level - 1];
 }
 
 function normalizeName(name: string) {
@@ -113,11 +112,9 @@ function findBestMatch(name: string, coords: CsvVolcano[]) {
 
 export async function GET(request: Request) {
   let pvmbgList: PvmbgVolcano[] = [];
-  let pvmbgError = "";
   try {
     pvmbgList = await fetchPVMBGVolcanoes();
   } catch (error) {
-    pvmbgError = "PVMBG gagal";
     console.error("PVMBG fetch failed:", error);
   }
 
@@ -128,23 +125,17 @@ export async function GET(request: Request) {
     console.error("CSV fetch failed:", error);
   }
 
-  // Fallback ke semua koordinat CSV dengan level Normal kalau PVMBG mati
+  // Jangan tampilkan status "Normal" palsu saat PVMBG mati —
+  // lebih baik kosong + peringatan daripada data yang menyesatkan.
   if (pvmbgList.length === 0 && coordsList.length > 0) {
     const payload = {
-      volcanoes: coordsList.map((c) => ({
-        name: c.name,
-        level: 1,
-        status: "Level I",
-        lat: c.lat,
-        lon: c.lon,
-        region: c.region,
-      })),
-      warning: pvmbgError || undefined,
+      volcanoes: [],
+      error: "Data status gunung api sedang tidak tersedia. Coba lagi nanti.",
       updatedAt: new Date().toISOString(),
     };
     return cachedJsonResponse(request, "volcanoes", payload, {
       volcanoes: payload.volcanoes,
-      warning: payload.warning,
+      error: payload.error,
     });
   }
 

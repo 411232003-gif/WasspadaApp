@@ -24,9 +24,9 @@ export function UserProximityWidget() {
 
   const zoneColor = isInKrb3
     ? "#ef4444"
-    : userZone === "KRB I"
+    : userZone === "Zona Kuning"
     ? "#22d3ee"
-    : userZone === "KRB II"
+    : userZone === "Zona Oranye"
     ? "#fb923c"
     : alertConfig.color;
 
@@ -95,12 +95,12 @@ export function UserProximityWidget() {
           >
             <p className="text-xs leading-relaxed" style={{ color: zoneColor }}>
               {isInKrb3
-                ? "PERINGATAN: Anda berada di KRB III. Segera evakuasi menuju titik aman yang ditunjuk!"
-                : userZone === "KRB II"
-                ? "Anda berada di KRB II. Tetap waspada dan siapkan perlengkapan darurat."
-                : userZone === "KRB I"
-                ? "Anda berada di KRB I. Waspadai hujan abu dan potensi lahar."
-                : "Anda di luar KRB saat ini. Tetap pantau status PVMBG."}
+                ? "PERINGATAN: Anda berada di zona bahaya paling dekat dengan gunung api. Segera evakuasi ke tempat aman yang ditunjukkan petugas!"
+                : userZone === "Zona Oranye"
+                ? "Anda berada di zona waspada dekat gunung api. Tetap waspada dan siapkan perlengkapan darurat."
+                : userZone === "Zona Kuning"
+                ? "Anda berada di zona waspada. Waspadai hujan abu dan kemungkinan lahar."
+                : "Anda berada di zona aman saat ini. Tetap pantau info terbaru."}
             </p>
           </div>
 
@@ -112,8 +112,8 @@ export function UserProximityWidget() {
       ) : (
         <div className="py-4 text-center">
           <p className="text-sm text-fg-muted">
-            Tekan &ldquo;Cek Lokasi&rdquo; untuk menghitung jarak Anda dari gunung dan
-            mengecek zona KRB.
+            Tekan &ldquo;Cek Lokasi&rdquo; untuk mengetahui jarak Anda dari gunung
+            api terdekat dan tingkat keamanannya.
           </p>
         </div>
       )}

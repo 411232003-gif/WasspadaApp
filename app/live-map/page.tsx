@@ -10,8 +10,8 @@ export default function MonevMapPage() {
       <div>
         <h2 className="text-2xl font-bold text-fg">Monev Map</h2>
         <p className="text-sm text-fg-muted">
-          Monitoring &amp; evaluasi real-time: gunung api (PVMBG), gempa (BMKG),
-          aliran angin, zona KRB, sebaran abu vulkanik, dan jalur evakuasi.
+          Peta interaktif untuk memantau gunung api, gempa bumi, arah angin,
+          zona bahaya, sebaran abu vulkanik, dan jalur evakuasi.
         </p>
       </div>
 

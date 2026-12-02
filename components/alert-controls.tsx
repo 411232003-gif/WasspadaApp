@@ -33,7 +33,7 @@ export function AlertControls({ className = "" }: { className?: string }) {
           ) : (
             <VolumeX className="h-3.5 w-3.5" />
           )}
-          {audioEnabled ? "Audio ON" : "Audio OFF"}
+          {audioEnabled ? "Suara ON" : "Suara OFF"}
         </button>
       </div>
 
@@ -69,9 +69,10 @@ export function AlertControls({ className = "" }: { className?: string }) {
       </div>
 
       <p className="mt-3 text-[11px] text-fg-muted">
-        Status di atas dihitung otomatis dari data BMKG & PVMBG real-time.
-        Sirene berbunyi otomatis saat status Awas atau lokasi Anda masuk zona
-        bahaya{isInDangerZone ? " (aktif sekarang)" : ""}.
+        Status di atas dihitung otomatis dari data resmi terbaru.
+        Bunyi peringatan akan terdengar otomatis saat status Awas atau
+        lokasi Anda masuk zona bahaya
+        {isInDangerZone ? " (aktif sekarang)" : ""}.
       </p>
     </div>
   );

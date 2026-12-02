@@ -64,15 +64,15 @@ export function DashboardStatCards() {
         <div className="flex items-center justify-between">
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase text-fg-muted">
-              Gempa Terkini
+              Gempa Terakhir di Indonesia
             </p>
             <p className="mt-1 text-2xl font-bold" style={{ color: eqColor }}>
               {latestEarthquake?.magnitude != null
-                ? `M ${latestEarthquake.magnitude}`
+                ? `Kekuatan ${latestEarthquake.magnitude}`
                 : "-"}
             </p>
             <p className="truncate text-xs text-fg-muted">
-              {latestEarthquake?.location || "Menunggu data BMKG..."}
+              {latestEarthquake?.location || "Memuat data gempa..."}
             </p>
             <p className="mt-1 text-[10px] text-fg-muted">
               {latestEarthquake
@@ -92,7 +92,7 @@ export function DashboardStatCards() {
         <div className="flex items-center justify-between">
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase text-fg-muted">
-              Status Gunung Api
+              Gunung Paling Perlu Perhatian
             </p>
             <p
               className="mt-1 text-2xl font-bold"
@@ -105,11 +105,11 @@ export function DashboardStatCards() {
             <p className="truncate text-xs text-fg-muted">
               {topVolcano
                 ? `${topVolcano.name} · ${topVolcano.status}`
-                : "Menunggu data PVMBG..."}
+                : "Memuat data gunung api..."}
             </p>
             <p className="mt-1 text-[10px] text-fg-muted">
               {volcanoes.length > 0
-                ? `${volcanoes.length} gunung api dipantau`
+                ? `${volcanoes.length} gunung dipantau di seluruh Indonesia`
                 : ""}
             </p>
           </div>
@@ -123,14 +123,14 @@ export function DashboardStatCards() {
         <div className="flex items-center justify-between">
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase text-fg-muted">
-              Radius Dampak
+              Gempa Terdekat dari Lokasimu
             </p>
             <p className="mt-1 text-2xl font-bold text-fg">
               {impactKm !== null ? `${impactKm.toFixed(1)} km` : "-"}
             </p>
             <p className="truncate text-xs text-fg-muted">
               {nearestEarthquake
-                ? `Estimasi dari gempa M ${nearestEarthquake.item.magnitude ?? "-"}`
+                ? `Perkiraan jangkauan dampak gempa berkekuatan ${nearestEarthquake.item.magnitude ?? "-"}`
                 : "Belum ada gempa terdekat"}
             </p>
             <p className="mt-1 text-[10px] text-fg-muted">
@@ -198,10 +198,10 @@ export function AshWindCard() {
         </ul>
       ) : (
         <p className="text-sm text-fg-muted">
-          Memuat data angin real-time dari Open-Meteo...
+          Memuat data angin terbaru...
         </p>
       )}
-      <p className="mt-3 text-[10px] text-fg-muted">Sumber: Open-Meteo API</p>
+      <p className="mt-3 text-[10px] text-fg-muted">Sumber: Open-Meteo</p>
     </GlassCard>
   );
 }

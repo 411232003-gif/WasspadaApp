@@ -14,13 +14,13 @@ export default function DashboardPage() {
         <div>
           <h2 className="text-2xl font-bold text-fg">Dashboard</h2>
           <p className="text-sm text-fg-muted">
-            Pantau kondisi bencana di lokasi pilihanmu secara real-time.
+            Pantau kondisi bencana di lokasi pilihanmu secara berkala.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent glow-ring">
             <span className="mr-2 h-2 w-2 rounded-full bg-accent animate-pulse" />
-            BMKG Online
+            Data Terkini
           </span>
         </div>
       </div>
@@ -40,12 +40,12 @@ export default function DashboardPage() {
         <GlassCard className="lg:col-span-2 p-5 min-h-[260px] flex flex-col justify-center items-center text-center">
           <Map className="h-12 w-12 text-accent mb-4" />
           <h3 className="text-lg font-semibold text-fg">
-            Peta Dampak & Radius Bencana
+            Peta Dampak &amp; Jangkauan Bencana
           </h3>
           <p className="mt-2 max-w-md text-sm text-fg-muted">
-            Lihat sebaran abu vulkanik, radius gempa, zona KRB, aliran angin,
-            dan jalur evakuasi dari data BMKG, PVMBG, dan Open-Meteo secara
-            real-time di Monev Map.
+            Lihat sebaran abu vulkanik, perkiraan dampak gempa, zona bahaya,
+            arah angin, dan jalur evakuasi di Monev Map — datanya diperbarui
+            secara berkala.
           </p>
           <Link
             href="/live-map"

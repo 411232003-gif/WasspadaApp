@@ -12,8 +12,7 @@ const ROMAN_TO_INT: Record<string, number> = {
 };
 
 function romanLevelToLabel(level: number) {
-  const labels = ["I", "II", "III", "IV"];
-  return `Level ${labels[level - 1]}`;
+  return ["Normal", "Waspada", "Siaga", "Awas"][level - 1];
 }
 
 export async function GET(request: Request) {

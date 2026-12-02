@@ -36,40 +36,40 @@ export interface AlertLevelConfig {
 export const ALERT_LEVELS: Record<AlertLevel, AlertLevelConfig> = {
   1: {
     level: 1,
-    label: "Level I (Normal)",
+    label: "Normal",
     shortLabel: "Normal",
     color: "#22d3ee",
     glow: "rgba(34, 211, 238, 0.35)",
     recommendation:
-      "Kondisi gunung api normal. Kegiatan masyarakat dapat berlangsung rutin. Pantau perkembangan melalui PVMBG.",
+      "Kondisi gunung api normal. Warga dapat beraktivitas seperti biasa. Tetap pantau info terbaru dari petugas kebencanaan.",
   },
   2: {
     level: 2,
-    label: "Level II (Waspada)",
+    label: "Waspada",
     shortLabel: "Waspada",
     color: "#facc15",
     glow: "rgba(250, 204, 21, 0.35)",
     recommendation:
-      "Terdapat peningkatan aktivitas vulkanik atau seismik. Warga diimbau waspada dan tidak mendekati kawah.",
+      "Ada peningkatan aktivitas di sekitar gunung api. Warga sebaiknya tidak mendekati kawah dan waspada terhadap abu vulkanik.",
   },
   3: {
     level: 3,
-    label: "Level III (Siaga)",
+    label: "Siaga",
     shortLabel: "Siaga",
     color: "#fb923c",
     glow: "rgba(251, 146, 60, 0.35)",
     recommendation:
-      "Peningkatan letusan terdeteksi. Warga di KRB III disarankan bersiap evakuasi mengikuti arahan PVMBG.",
-    evacuationCue: "Bersiap evakuasi dari KRB III",
+      "Kemungkinan letusan semakin besar. Warga yang tinggal dekat gunung disarankan bersiap evakuasi sesuai arahan petugas.",
+    evacuationCue: "Bersiap evakuasi",
   },
   4: {
     level: 4,
-    label: "Level IV (Awas)",
+    label: "Awas",
     shortLabel: "Awas",
     color: "#ef4444",
     glow: "rgba(239, 68, 68, 0.55)",
     recommendation:
-      "Erupsi utama atau letusan dahsyat mengancam permukiman. Segera evakuasi ke titik aman sesuai arahan petugas!",
+      "Erupsi besar mengancam permukiman. Segera evakuasi ke tempat aman sesuai arahan petugas!",
     evacuationCue: "SEGERA EVAKUASI",
   },
 };
@@ -115,49 +115,20 @@ interface AlertContextValue {
 const AlertContext = createContext<AlertContextValue | undefined>(undefined);
 
 function getZone(distanceKm: number) {
-  if (distanceKm <= 3) return "KRB III";
-  if (distanceKm <= 5) return "KRB II";
-  if (distanceKm <= 8) return "KRB I";
-  return "Di Luar KRB";
+  if (distanceKm <= 3) return "Zona Merah";
+  if (distanceKm <= 5) return "Zona Oranye";
+  if (distanceKm <= 8) return "Zona Kuning";
+  return "Aman";
 }
 
 export function playEmergencySiren() {
   if (typeof window === "undefined") return;
   try {
-    const win = window as unknown as {
-      AudioContext?: typeof AudioContext;
-      webkitAudioContext?: typeof AudioContext;
-    };
-    const AudioCtx = win.AudioContext || win.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    if (ctx.state === "suspended") {
-      ctx.resume();
-    }
-
-    const cycles = 3;
-    const cycleDuration = 0.8;
-    const now = ctx.currentTime;
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.25, now);
-    masterGain.connect(ctx.destination);
-
-    for (let c = 0; c < cycles; c++) {
-      const start = now + c * cycleDuration;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(600, start);
-      osc.frequency.linearRampToValueAtTime(1200, start + cycleDuration * 0.5);
-      osc.frequency.linearRampToValueAtTime(600, start + cycleDuration);
-      gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.6, start + 0.05);
-      gain.gain.linearRampToValueAtTime(0, start + cycleDuration);
-      osc.connect(gain);
-      gain.connect(masterGain);
-      osc.start(start);
-      osc.stop(start + cycleDuration);
-    }
+    const audio = new Audio("/sirine.mp3");
+    audio.volume = 0.7;
+    void audio.play().catch(() => {
+      // ignore audio errors
+    });
   } catch {
     // ignore audio errors
   }
@@ -306,7 +277,7 @@ export function AlertProvider({ children }: { children: ReactNode }) {
   const kelurahanZone = nearestVolcano
     ? getZone(nearestVolcano.distanceKm)
     : null;
-  const kelurahanInDanger = kelurahanZone === "KRB III";
+  const kelurahanInDanger = kelurahanZone === "Zona Merah";
   const isInDangerZone = alertLevel === 4 || isInKrb3 || kelurahanInDanger;
 
   useEffect(() => {
@@ -344,15 +315,14 @@ export function AlertProvider({ children }: { children: ReactNode }) {
       setNearestVolcano(v);
       setNearestEarthquake(e);
 
-      const maxVolcanoLevel = volcanoList.reduce(
-        (m, vol) => Math.max(m, vol.level),
-        1
-      );
-      const eqLevel = e ? levelFromEarthquake(e.item.magnitude || 0) : 1;
-      const kelurahanLevel = v ? v.item.level : 1;
-      setAlertLevelState(
-        Math.max(maxVolcanoLevel, eqLevel, kelurahanLevel) as AlertLevel
-      );
+      // Hanya ancaman di dekat lokasi pantauan yang menaikkan status —
+      // gunung/gempa di seberang Indonesia tidak memicu sirene.
+      const volcanoRelevant = v ? v.distanceKm <= 50 : false;
+      const quakeRelevant = e ? e.distanceKm <= 300 : false;
+      const kelurahanLevel = volcanoRelevant ? v!.item.level : 1;
+      const eqLevel =
+        quakeRelevant && e ? levelFromEarthquake(e.item.magnitude || 0) : 1;
+      setAlertLevelState(Math.max(kelurahanLevel, eqLevel) as AlertLevel);
     } catch {
       // ignore sync errors
     }

@@ -302,9 +302,9 @@ export default function MonevMap() {
 
   const layerItems: { key: keyof typeof layers; label: string }[] = [
     { key: "volcanoes", label: "Gunung Api Aktif" },
-    { key: "earthquakes", label: "Gempa & Radius Dampak" },
+    { key: "earthquakes", label: "Gempa & Jangkauan Dampak" },
     { key: "fires", label: `Titik Kebakaran (${fireDetections.length})` },
-    { key: "krb", label: "Zona KRB" },
+    { key: "krb", label: "Zona Bahaya" },
     { key: "plume", label: "Sebaran Abu" },
     { key: "evacuation", label: "Jalur Evakuasi" },
     { key: "kelurahan", label: "Lokasi Pantauan" },
@@ -414,22 +414,22 @@ export default function MonevMap() {
                 "Layer cuaca nonaktif. Pilih Suhu, Terasa, atau Angin."}
               {weatherMode === "temp" &&
                 (weatherGrid
-                  ? "Suhu aktual permukaan — ungu dingin, merah panas. Klik di mana saja pada peta untuk cek suhu titik itu. Sumber: Open-Meteo."
+                  ? "Suhu di permukaan — ungu lebih dingin, merah lebih panas. Klik di mana saja pada peta untuk cek suhu di titik itu. Sumber: data prakiraan cuaca."
                   : weatherErr
-                    ? "Gagal memuat data cuaca Open-Meteo."
-                    : "Memuat data suhu Open-Meteo...")}
+                    ? "Gagal memuat data cuaca. Coba lagi nanti."
+                    : "Memuat data suhu...")}
               {weatherMode === "feels" &&
                 (weatherGrid
-                  ? "Suhu terasa (feels like) — memperhitungkan kelembapan & angin. Klik peta untuk cek nilai titik. Sumber: Open-Meteo."
+                  ? "Suhu yang dirasakan — memperhitungkan kelembapan dan angin. Klik peta untuk cek nilai di titik itu. Sumber: data prakiraan cuaca."
                   : weatherErr
-                    ? "Gagal memuat data cuaca Open-Meteo."
-                    : "Memuat data suhu terasa Open-Meteo...")}
+                    ? "Gagal memuat data cuaca. Coba lagi nanti."
+                    : "Memuat data suhu terasa...")}
               {weatherMode === "wind" &&
                 (weatherGrid
-                  ? "Partikel menunjukkan arah & hembusan angin — hijau tenang, merah kencang. Sumber: Open-Meteo."
+                  ? "Garis partikel menunjukkan arah dan kekuatan angin — hijau tenang, merah kencang. Sumber: data prakiraan cuaca."
                   : weatherErr
-                    ? "Gagal memuat data cuaca Open-Meteo."
-                    : "Memuat data angin Open-Meteo...")}
+                    ? "Gagal memuat data cuaca. Coba lagi nanti."
+                    : "Memuat data angin...")}
             </p>
             {(weatherMode === "temp" || weatherMode === "feels") &&
               weatherGrid && (
@@ -499,7 +499,7 @@ export default function MonevMap() {
               className="w-full accent-sky-400"
             />
             <p className="text-[10px] text-fg-muted">
-              Simulasi angin ({windBoost}%) — sumber: Open-Meteo
+              Kekuatan angin simulasi ({windBoost}%) — sumber: data cuaca
             </p>
           </div>
 
@@ -575,7 +575,7 @@ export default function MonevMap() {
           </div>
           {!fireSourceStatus["NASA FIRMS"]?.configured && (
             <p className="mt-2 rounded-lg border border-amber-400/20 bg-amber-400/5 px-2.5 py-2 text-[10px] leading-relaxed text-amber-200">
-              Hotspot satelit belum diaktifkan. Marker saat ini berasal dari laporan PetaBencana.
+              Hotspot kebakaran dari satelit belum aktif. Penanda saat ini berasal dari laporan warga di PetaBencana.
             </p>
           )}
           </>
@@ -611,13 +611,13 @@ export default function MonevMap() {
             <Flame className="h-3 w-3 text-orange-400" /> Gunung (warna = status)
           </p>
           <p className="flex items-center gap-1.5 text-fg-muted">
-            <Activity className="h-3 w-3 text-orange-500" /> Ring gempa ∝ magnitude
+            <Activity className="h-3 w-3 text-orange-500" /> Lingkaran gempa = perkiraan jangkauan dampak
           </p>
           <p className="flex items-center gap-1.5 text-fg-muted">
-            <Flame className="h-3 w-3 text-red-500" /> Api: merah tinggi/laporan, oranye sedang, kuning rendah
+            <Flame className="h-3 w-3 text-red-500" /> Api: merah sangat mungkin, oranye mungkin, kuning rendah
           </p>
           <p className="flex items-center gap-1.5 text-fg-muted">
-            <Flame className="h-3 w-3 text-emerald-500" /> Api hijau = terkonfirmasi silang multi-sumber
+            <Flame className="h-3 w-3 text-emerald-500" /> Api hijau = dikonfirmasi lebih dari satu sumber
           </p>
           <p className="flex items-center gap-1.5 text-fg-muted">
             <span className="inline-block h-2.5 w-2.5 rounded-sm bg-purple-500/40" />
@@ -627,14 +627,14 @@ export default function MonevMap() {
             <Route className="h-3 w-3 text-emerald-400" /> Jalur evakuasi
           </p>
           <p className="flex items-center gap-1.5 text-fg-muted">
-            <MapPin className="h-3 w-3 text-yellow-400" /> Lokasi kamu — klik titik untuk detail & Google Maps
+            <MapPin className="h-3 w-3 text-yellow-400" /> Lokasi kamu — klik titik untuk detail & peta Google
           </p>
         </div>
       )}
 
       {loading && !mapOnly && !DEMO_CUACA && (
         <div className="absolute inset-x-0 top-3 z-[500] mx-auto w-fit rounded-full glass-panel px-4 py-1.5 text-xs text-fg-muted shadow-lg">
-          Memuat data BMKG &amp; PVMBG...
+          Memuat data bencana terbaru...
         </div>
       )}
     </div>

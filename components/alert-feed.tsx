@@ -57,7 +57,7 @@ async function fetchLiveAlerts(): Promise<AlertDoc[]> {
     alerts.push({
       id: `bmkg-${eq!.timestamp || `${eq!.location}-${magnitude}`}`,
       type: "earthquake",
-      title: `Gempa BMKG M ${magnitude}`,
+      title: `Gempa bumi berkekuatan ${magnitude}`,
       description: `${eq!.location || "Lokasi tidak diketahui"}. Kedalaman ${eq!.depthKm ?? "-"
         } km. ${eq!.potential || ""}`.trim(),
       level,
@@ -75,7 +75,7 @@ async function fetchLiveAlerts(): Promise<AlertDoc[]> {
       id: `pvmbg-${v.name}`,
       type: "volcano",
       title: `${v.name} - ${v.status}`,
-      description: `Status aktivitas vulkanik ${v.name} saat ini ${v.status} (PVMBG). ${ALERT_LEVELS[v.level].recommendation}`,
+      description: `Status gunung api ${v.name} saat ini ${v.status}. ${ALERT_LEVELS[v.level].recommendation}`,
       level: v.level,
       volcanoStatus: v.status,
       createdAt: parseTime(pvmbg.updatedAt),
@@ -144,7 +144,7 @@ export function AlertFeed({ limit = 10 }: { limit?: number }) {
       {!loading && alerts.length === 0 && (
         <GlassCard className="p-6 text-center text-sm text-fg-muted">
           <Rss className="mx-auto mb-2 h-6 w-6 text-fg-muted" />
-          Belum ada alert. Data BMKG/PVMBG akan muncul otomatis saat tersedia.
+          Belum ada peringatan. Info bencana akan muncul otomatis saat tersedia.
         </GlassCard>
       )}
 
@@ -182,10 +182,14 @@ export function AlertFeed({ limit = 10 }: { limit?: number }) {
                 <p className="mt-1 text-sm text-fg-muted">{alert.description}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-fg-muted">
                   <span className="capitalize">
-                    {isLive ? `${alert.type} · Live` : alert.type}
+                    {isLive
+                      ? `${alert.type === "earthquake" ? "gempa" : "gunung api"} · Terkini`
+                      : alert.type === "earthquake"
+                        ? "gempa"
+                        : "gunung api"}
                   </span>
                   {alert.magnitude !== undefined && (
-                    <span>M {alert.magnitude}</span>
+                    <span>Kekuatan {alert.magnitude}</span>
                   )}
                   {alert.depth !== undefined && <span>{alert.depth} km</span>}
                   {alert.volcanoStatus && <span>{alert.volcanoStatus}</span>}

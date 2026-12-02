@@ -1,7 +1,43 @@
 "use client";
 
+import { useState } from "react";
 import { AlertTriangle, ShieldCheck, MapPin } from "lucide-react";
 import { useAlert } from "@/lib/alert-context";
+
+/**
+ * Ilustrasi status — mencari /images/status-<level>.png dulu,
+ * lalu fallback ke /images/status.png, terakhir ikon bawaan.
+ */
+function StatusIllustration({
+  level,
+  isHazard,
+  color,
+}: {
+  level: number;
+  isHazard: boolean;
+  color: string;
+}) {
+  const [step, setStep] = useState(0);
+  const candidates = [`/images/status-${level}.png`, "/images/status.png"];
+
+  if (step >= candidates.length) {
+    return isHazard ? (
+      <AlertTriangle className="h-6 w-6" style={{ color: "#ef4444" }} />
+    ) : (
+      <ShieldCheck className="h-6 w-6" style={{ color }} />
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={candidates[step]}
+      alt=""
+      onError={() => setStep((s) => s + 1)}
+      className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+    />
+  );
+}
 
 export function AlertStatusBar() {
   const {
@@ -34,25 +70,16 @@ export function AlertStatusBar() {
       <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+            className="flex shrink-0 items-center justify-center rounded-xl px-2 py-1"
             style={{
-              backgroundColor: `${isHazard ? "#ef4444" : alertConfig.color}20`,
-              boxShadow: `0 0 16px ${
-                isHazard ? "rgba(239, 68, 68, 0.55)" : alertConfig.glow
-              }`,
+              backgroundColor: `${isHazard ? "#ef4444" : alertConfig.color}12`,
             }}
           >
-            {isHazard ? (
-              <AlertTriangle
-                className="h-5 w-5"
-                style={{ color: isHazard ? "#ef4444" : alertConfig.color }}
-              />
-            ) : (
-              <ShieldCheck
-                className="h-5 w-5"
-                style={{ color: alertConfig.color }}
-              />
-            )}
+            <StatusIllustration
+              level={alertConfig.level}
+              isHazard={isHazard}
+              color={isHazard ? "#ef4444" : alertConfig.color}
+            />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -60,7 +87,7 @@ export function AlertStatusBar() {
                 className="text-xs font-bold uppercase tracking-wider"
                 style={{ color: isHazard ? "#ef4444" : alertConfig.color }}
               >
-                Status PVMBG
+                Status Gunung Api
               </span>
               <span
                 className="rounded-full px-2 py-0.5 text-xs font-bold"

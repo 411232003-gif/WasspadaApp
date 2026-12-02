@@ -166,9 +166,7 @@ function GlobeInfoCard({
         className="mt-2 text-[12px] font-bold"
         style={{ color: info.verified ? "#4ade80" : "#fbbf24" }}
       >
-        {info.verified
-          ? "✓ Terkonfirmasi silang multi-sumber"
-          : "Belum terkonfirmasi sumber lain"}
+        {info.verified ? "✓ Terverifikasi" : "Belum terverifikasi"}
       </p>
 
       <ul className="mt-2 space-y-1 text-[12px] leading-relaxed text-white">
@@ -260,7 +258,7 @@ export default function CesiumGlobe({
       const d = haversineKm(center, e.coordinates);
       if (d <= 300) {
         list.push({
-          label: `Gempa M${e.magnitude} — ${e.location ?? ""}`,
+          label: `Gempa ${e.magnitude} — ${e.location ?? ""}`,
           level: d <= 100 && (e.magnitude ?? 0) >= 5.5 ? 2 : 1,
           dist: d,
         });
@@ -803,7 +801,7 @@ export default function CesiumGlobe({
           if (v.lat == null || v.lon == null) continue;
           const info: GlobeInfo = {
             title: v.name,
-            source: "PVMBG / MAGMA Indonesia",
+            source: "PVMBG",
             verified: true,
             lines: [
               `Status: ${v.status || ALERT_LEVELS[v.level].shortLabel}`,
@@ -840,12 +838,12 @@ export default function CesiumGlobe({
             40
           );
           const eqInfo: GlobeInfo = {
-            title: `Gempa M${e.magnitude ?? "-"}`,
+            title: `Gempa berkekuatan ${e.magnitude ?? "-"}`,
             source: "BMKG",
             verified: true,
             lines: [
               e.location ?? "",
-              `Kedalaman ${e.depthKm ?? "-"} km — radius dampak ~${radius.toFixed(1)} km`,
+              `Kedalaman ${e.depthKm ?? "-"} km — perkiraan jangkauan dampak ~${radius.toFixed(1)} km`,
               e.timestamp
                 ? new Date(e.timestamp).toLocaleString("id-ID", {
                     dateStyle: "medium",
@@ -887,7 +885,7 @@ export default function CesiumGlobe({
                 timeStyle: "short",
                 timeZone: "Asia/Jakarta",
               }),
-              f.frp != null ? `Daya radiasi: ${f.frp.toFixed(1)} MW` : "",
+              f.frp != null ? `Intensitas api: ${f.frp.toFixed(1)}` : "",
               f.detail ?? "",
             ].filter(Boolean),
             lat,
@@ -921,7 +919,7 @@ export default function CesiumGlobe({
           verified: true,
           lines: [
             `Jarak dari lokasi pantauan: ${haversineKm(center, safeZone).toFixed(1)} km`,
-            "Estimasi arah menjauhi gunung — bukan titik evakuasi resmi BNPB",
+            "Perkiraan arah menjauhi gunung — bukan lokasi evakuasi resmi",
           ],
           lat: safeZone[0],
           lon: safeZone[1],

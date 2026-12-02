@@ -37,6 +37,7 @@ export function LiveDataPanel() {
   const [pvmbg, setPvmbg] = useState<PvmbgResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [logStatus, setLogStatus] = useState<string | null>(null);
+  const [showNormalVolcanoes, setShowNormalVolcanoes] = useState(false);
 
   const load = async () => {
     try {
@@ -61,6 +62,13 @@ export function LiveDataPanel() {
     (a, b) => b.level - a.level || a.name.localeCompare(b.name)
   );
   const highAlert = sortedVolcanoes.filter((v) => v.level >= 3);
+  // Yang butuh perhatian (Waspada ke atas) tampil dulu;
+  // gunung Normal dilipat agar daftar tidak terlalu panjang.
+  const attentionVolcanoes = sortedVolcanoes.filter((v) => v.level >= 2);
+  const normalVolcanoes = sortedVolcanoes.filter((v) => v.level < 2);
+  const visibleVolcanoes = showNormalVolcanoes
+    ? sortedVolcanoes
+    : attentionVolcanoes;
 
   const logEarthquake = async () => {
     if (!bmkg?.latest) return;
@@ -71,7 +79,7 @@ export function LiveDataPanel() {
       const level = levelFromEarthquake(magnitude);
       await pushAlert({
         type: "earthquake",
-        title: `Gempa BMKG M ${magnitude}`,
+        title: `Gempa bumi berkekuatan ${magnitude}`,
         description: eq.location || "Gempa terkini",
         level,
         magnitude,
@@ -95,7 +103,7 @@ export function LiveDataPanel() {
         await pushAlert({
           type: "volcano",
           title: `${v.name} - ${v.status}`,
-          description: `Status PVMBG gunung ${v.name} saat ini ${v.status}.`,
+          description: `Status gunung api ${v.name} saat ini ${v.status}.`,
           level: v.level,
           volcanoStatus: v.status,
         });
@@ -111,37 +119,43 @@ export function LiveDataPanel() {
 
   return (
     <GlassCard className="p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Activity className="h-5 w-5 text-accent" />
-          <h3 className="text-sm font-semibold text-fg">Data Terkini BMKG & PVMBG</h3>
+      <div className="mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Activity className="h-5 w-5 text-accent" />
+            <h3 className="text-sm font-semibold text-fg">Info Bencana Terkini</h3>
+          </div>
+          <div className="flex items-center gap-2">
+            {logStatus && (
+              <span className="text-xs text-fg-muted">{logStatus}</span>
+            )}
+            <button
+              onClick={load}
+              disabled={loading}
+              type="button"
+              className="flex items-center gap-1.5 rounded-lg bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/20 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              Perbarui
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {logStatus && (
-            <span className="text-xs text-fg-muted">{logStatus}</span>
-          )}
-          <button
-            onClick={load}
-            disabled={loading}
-            type="button"
-            className="flex items-center gap-1.5 rounded-lg bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/20 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Perbarui
-          </button>
-        </div>
+        <p className="mt-1 text-[11px] text-fg-muted">
+          Ringkasan status resmi gempa &amp; gunung api — ini kondisi keamanan
+          terkini, bukan berita.
+        </p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-3">
           <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase text-fg-muted">
-            <MapPin className="h-3.5 w-3.5" /> Gempa Terkini (BMKG)
+            <MapPin className="h-3.5 w-3.5" /> Gempa Bumi Terkini
           </h4>
           {bmkg?.latest ? (
             <div className="rounded-xl border border-card-border bg-white/5 p-4">
               <div className="flex items-center justify-between">
                 <p className="text-2xl font-bold text-fg">
-                  M {bmkg.latest.magnitude ?? "-"}
+                  Kekuatan {bmkg.latest.magnitude ?? "-"}
                 </p>
                 <span
                   className="rounded-full px-2 py-0.5 text-[10px] font-bold"
@@ -186,6 +200,9 @@ export function LiveDataPanel() {
               >
                 <Save className="h-3.5 w-3.5" /> Simpan ke Riwayat
               </button>
+              <p className="mt-1.5 text-center text-[10px] leading-relaxed text-fg-muted">
+                Simpan sebagai catatan — data di atas akan berganti saat ada gempa baru.
+              </p>
             </div>
           ) : (
             <p className="text-sm text-fg-muted">Data gempa belum tersedia.</p>
@@ -199,40 +216,60 @@ export function LiveDataPanel() {
             </h4>
             {highAlert.length > 0 && (
               <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-bold text-red-400">
-                {highAlert.length} Siaga/Awas
+                {highAlert.length} Gunung Siaga/Awas
               </span>
             )}
           </div>
           {pvmbg?.error ? (
-            <p className="text-sm text-fg-muted">Data gunung api gagal dimuat: {pvmbg.error}</p>
+            <p className="text-sm text-fg-muted">Data gunung api gagal dimuat. Coba lagi nanti.</p>
           ) : sortedVolcanoes.length > 0 ? (
-            <div className="max-h-[260px] overflow-auto space-y-2 pr-1">
-              {sortedVolcanoes.map((v) => {
-                const color = ALERT_LEVELS[v.level].color;
-                return (
-                  <div
-                    key={v.name}
-                    className="rounded-xl border border-card-border bg-white/5 p-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-fg">{v.name}</p>
-                      <span
-                        className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
-                        style={{
-                          backgroundColor: `${color}20`,
-                          color,
-                        }}
+            <>
+              {attentionVolcanoes.length === 0 && (
+                <p className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-3 text-xs text-emerald-300">
+                  Semua gunung api dalam kondisi Normal — tidak ada yang perlu dikhawatirkan.
+                </p>
+              )}
+              {visibleVolcanoes.length > 0 && (
+                <div className="max-h-[260px] overflow-auto space-y-2 pr-1">
+                  {visibleVolcanoes.map((v) => {
+                    const color = ALERT_LEVELS[v.level].color;
+                    return (
+                      <div
+                        key={v.name}
+                        className="rounded-xl border border-card-border bg-white/5 p-3"
                       >
-                        {v.status}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-fg-muted">
-                      {ALERT_LEVELS[v.level].recommendation}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-semibold text-fg">{v.name}</p>
+                          <span
+                            className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                            style={{
+                              backgroundColor: `${color}20`,
+                              color,
+                            }}
+                          >
+                            {v.status}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-fg-muted">
+                          {ALERT_LEVELS[v.level].recommendation}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {normalVolcanoes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowNormalVolcanoes((v) => !v)}
+                  className="w-full rounded-lg border border-card-border py-1.5 text-[11px] font-medium text-fg-muted hover:bg-white/5 hover:text-fg"
+                >
+                  {showNormalVolcanoes
+                    ? "Sembunyikan gunung Normal"
+                    : `Tampilkan ${normalVolcanoes.length} gunung Normal lainnya`}
+                </button>
+              )}
+            </>
           ) : (
             <p className="text-sm text-fg-muted">Data gunung api belum tersedia.</p>
           )}
@@ -242,8 +279,13 @@ export function LiveDataPanel() {
               type="button"
               className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent/10 py-1.5 text-xs font-medium text-accent hover:bg-accent/20"
             >
-              <Save className="h-3.5 w-3.5" /> Simpan Semua Siaga/Awas
+              <Save className="h-3.5 w-3.5" /> Simpan Semua Status Siaga/Awas
             </button>
+          )}
+          {highAlert.length > 0 && (
+            <p className="text-center text-[10px] text-fg-muted">
+              Disimpan ke halaman Peringatan sebagai catatan riwayat.
+            </p>
           )}
         </div>
       </div>

@@ -24,7 +24,7 @@ export default function AlertCenterPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <h3 className="mb-3 text-sm font-semibold text-fg">Live Alert Feed</h3>
+          <h3 className="mb-3 text-sm font-semibold text-fg">Peringatan Terkini</h3>
           <AlertFeed limit={15} />
         </div>
 
