@@ -19,6 +19,7 @@ Dokumentasi seluruh API yang dipakai aplikasi.
 | `/api/wind` | Angin & cuaca |
 | `/api/wilayah` | Data kelurahan/desa Indonesia |
 | `/api/verify-captcha` | Verifikasi reCAPTCHA |
+| `/api/pompom` | Chat asisten AI PomPom (proxy ke Gemini; key tidak keluar ke client) |
 
 ---
 
@@ -137,12 +138,13 @@ const TILES = {
 | **Firebase** | Auth + Firestore (chat, grup, profil, bookmark) | `NEXT_PUBLIC_FIREBASE_*` — console.firebase.google.com |
 | **Supabase** | Storage foto chat (auto-hapus 5 hari) | `NEXT_PUBLIC_SUPABASE_*` — supabase.com |
 | **Google reCAPTCHA** | Verifikasi anti-bot saat login | `RECAPTCHA_*` — google.com/recaptcha/admin |
+| **Google Gemini** | Jawaban asisten AI PomPom | `GEMINI_API_KEY` — aistudio.google.com/apikey (free tier) |
 
 ---
 
 #Ringkasan
 
 - **12 API eksternal gratis tanpa kunci** (kode di atas).
-- **4 layanan berkunci** (Firebase, Supabase, FIRMS, reCAPTCHA).
-- **8 route internal** sebagai proxy/penggabung.
-- Total: **~16 sumber data** — semuanya gratis/free tier.
+- **5 layanan berkunci** (Firebase, Supabase, FIRMS, reCAPTCHA, Gemini).
+- **9 route internal** sebagai proxy/penggabung.
+- Total: **~17 sumber data** — semuanya gratis/free tier.
