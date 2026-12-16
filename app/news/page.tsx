@@ -12,8 +12,7 @@ export default function NewsPage() {
         <div>
           <h2 className="text-2xl font-bold text-fg">Berita & Laporan</h2>
           <p className="text-sm text-fg-muted">
-            Laporan bencana terkini dari PetaBencana, Bluesky, GDACS, dan
-            ReliefWeb.
+            Laporan bencana terkini dari PetaBencana dan ReliefWeb.
           </p>
         </div>
         <Newspaper className="h-5 w-5 text-fg-muted" />

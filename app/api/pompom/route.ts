@@ -16,7 +16,7 @@ FITUR APLIKASI WASSPADA:
 - Dashboard (/): status siaga utama, gempa terkini, gunung api terdekat, widget jarak lokasi pengguna ke pusat bahaya.
 - Monev Map (/live-map): peta interaktif 2D/3D — titik api kebakaran, gempa, gunung api, overlay cuaca & partikel angin.
 - Pusat Peringatan (/alert-center): daftar peringatan aktif dan feed alert.
-- Berita Bencana (/news): agregasi laporan PetaBencana, GDACS, ReliefWeb, dan Bluesky.
+- Berita Bencana (/news): agregasi laporan PetaBencana dan ReliefWeb.
 - Chat Publik (/chat): chat komunitas antarwarga.
 - 3D Hazard (/3d-hazard): globe 3D visualisasi bahaya.
 - Profil (/profil): akun, pilih kelurahan pantauan, pengaturan tema.

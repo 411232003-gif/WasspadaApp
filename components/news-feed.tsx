@@ -7,8 +7,6 @@ import {
   RefreshCw,
   Rss,
   Waves,
-  CloudSun,
-  Wind,
   Newspaper,
   type LucideIcon,
 } from "lucide-react";
@@ -61,17 +59,10 @@ const SOURCE_META: Record<
   { label: string; color: string; icon: LucideIcon }
 > = {
   petabencana: { label: "PetaBencana", color: "#22d3ee", icon: Waves },
-  bluesky: { label: "Bluesky", color: "#0085ff", icon: CloudSun },
-  gdacs: { label: "GDACS", color: "#fb923c", icon: Wind },
   reliefweb: { label: "ReliefWeb", color: "#a78bfa", icon: Newspaper },
 };
 
-const SOURCE_ORDER: SourceKey[] = [
-  "petabencana",
-  "bluesky",
-  "gdacs",
-  "reliefweb",
-];
+const SOURCE_ORDER: SourceKey[] = ["petabencana", "reliefweb"];
 
 function formatTime(iso: string) {
   const d = new Date(iso);

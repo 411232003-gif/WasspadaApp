@@ -1,6 +1,6 @@
 import { cachedJsonResponse } from "@/lib/api-cache";
 
-export type NewsSource = "petabencana" | "bluesky" | "gdacs" | "reliefweb";
+export type NewsSource = "petabencana" | "reliefweb";
 
 interface NewsItem {
   id: string;
@@ -27,31 +27,6 @@ const DISASTER_LABELS: Record<string, string> = {
   road: "Kerusakan Jalan",
   structure: "Kerusakan Bangunan",
 };
-
-const GDACS_TYPE_LABELS: Record<string, string> = {
-  EQ: "Gempa",
-  TS: "Tsunami",
-  VO: "Gunung Api",
-  FL: "Banjir",
-  TC: "Siklon Tropis",
-  DR: "Kekeringan",
-  WF: "Kebakaran Hutan",
-};
-
-function decodeXml(s: string) {
-  return s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'");
-}
-
-function xmlTag(block: string, tag: string): string | undefined {
-  const m = block.match(new RegExp(`<${tag}(\\s[^>]*)?>([\\s\\S]*?)</${tag}>`));
-  return m ? decodeXml(m[2].trim()) : undefined;
-}
 
 async function fetchPetaBencana(): Promise<NewsItem[]> {
   const res = await fetch(
@@ -93,96 +68,6 @@ async function fetchPetaBencana(): Promise<NewsItem[]> {
         .join(" · "),
     });
   }
-  return items.slice(0, 40);
-}
-
-async function fetchGdacs(): Promise<NewsItem[]> {
-  const res = await fetch("https://www.gdacs.org/xml/rss.xml", {
-    next: { revalidate: 300 },
-  });
-  if (!res.ok) throw new Error(`GDACS ${res.status}`);
-  const xml = await res.text();
-
-  const items: NewsItem[] = [];
-  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
-    const block = m[1];
-    const title = xmlTag(block, "title");
-    const link = xmlTag(block, "link");
-    const pubDate = xmlTag(block, "pubDate");
-    const eventType = xmlTag(block, "gdacs:eventtype");
-    const alertLevel = xmlTag(block, "gdacs:alertlevel");
-    const severity = xmlTag(block, "gdacs:severity");
-    const country = xmlTag(block, "gdacs:country");
-    const desc = xmlTag(block, "description");
-    if (!title || !link) continue;
-    items.push({
-      id: `gdacs-${xmlTag(block, "guid") || link}`,
-      source: "gdacs",
-      title,
-      text: desc || severity || "",
-      url: link,
-      // enclosure imgtemp/*.png GDACS redirect-loop (ERR_TOO_MANY_REDIRECTS) — jangan dipakai
-      author: "GDACS (UN/EU)",
-      createdAt: pubDate ? new Date(pubDate).toISOString() : new Date().toISOString(),
-      meta: [
-        eventType ? GDACS_TYPE_LABELS[eventType] || eventType : null,
-        alertLevel ? `Alert ${alertLevel}` : null,
-        country,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    });
-  }
-  return items.slice(0, 30);
-}
-
-const BSKY_QUERIES = ["gempa", "banjir", "tsunami", "gunung", "bencana"];
-
-async function fetchBluesky(): Promise<NewsItem[]> {
-  const results = await Promise.allSettled(
-    BSKY_QUERIES.map((q) =>
-      fetch(
-        `https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent(
-          q
-        )}&lang=id&limit=10&sort=latest`,
-        { next: { revalidate: 300 } }
-      ).then((r) => {
-        if (!r.ok) throw new Error(`Bluesky ${r.status}`);
-        return r.json();
-      })
-    )
-  );
-
-  const seen = new Set<string>();
-  const items: NewsItem[] = [];
-  let anyOk = false;
-
-  for (const r of results) {
-    if (r.status !== "fulfilled") continue;
-    anyOk = true;
-    for (const post of r.value?.posts || []) {
-      const uri: string = post.uri;
-      if (!uri || seen.has(uri)) continue;
-      seen.add(uri);
-      const rec = post.record || {};
-      const author = post.author || {};
-      const rkey = uri.split("/").pop() || "";
-      const images = post.embed?.images;
-      items.push({
-        id: `bsky-${rkey || uri}`,
-        source: "bluesky",
-        title: author.displayName || author.handle || "Pengguna Bluesky",
-        text: String(rec.text || ""),
-        url: `https://bsky.app/profile/${author.handle}/post/${rkey}`,
-        imageUrl: images?.[0]?.thumb || undefined,
-        author: author.handle ? `@${author.handle}` : undefined,
-        createdAt: rec.createdAt || post.indexedAt || new Date().toISOString(),
-        meta: post.likeCount ? `${post.likeCount} suka` : undefined,
-      });
-    }
-  }
-
-  if (!anyOk) throw new Error("Bluesky search gagal");
   return items.slice(0, 40);
 }
 
@@ -232,17 +117,10 @@ async function fetchReliefWeb(): Promise<NewsItem[]> {
 export async function GET(request: Request) {
   const settled = await Promise.allSettled([
     fetchPetaBencana(),
-    fetchGdacs(),
-    fetchBluesky(),
     fetchReliefWeb(),
   ]);
 
-  const names: NewsSource[] = [
-    "petabencana",
-    "gdacs",
-    "bluesky",
-    "reliefweb",
-  ];
+  const names: NewsSource[] = ["petabencana", "reliefweb"];
   const sources: Record<NewsSource, SourceStatus> = {} as Record<
     NewsSource,
     SourceStatus

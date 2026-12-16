@@ -13,7 +13,7 @@ Dokumentasi seluruh API yang dipakai aplikasi.
 |---|---|
 | `/api/bmkg` | Gempa terkini & gempa dirasakan |
 | `/api/fires` | Titik api: PetaBencana + NASA FIRMS + NASA EONET + verifikasi silang |
-| `/api/news` | Berita: PetaBencana, ReliefWeb(belom dapet key masih nunggu email wkwk), GDACS, Bluesky |
+| `/api/news` | Berita: PetaBencana + ReliefWeb (GDACS & Bluesky dihapus — global/tidak terverifikasi) |
 | `/api/pvmbg` | Status aktivitas gunung api (MAGMA) |
 | `/api/volcanoes` | Daftar gunung api + koordinat |
 | `/api/wind` | Angin & cuaca |
@@ -102,24 +102,10 @@ const RELIEFWEB = "https://api.reliefweb.int/v2/reports";
 // Situs: https://reliefweb.int
 ```
 
-11. GDACS — Peringatan Bencana Global (RSS)
-
-```ts
-const GDACS_RSS = "https://www.gdacs.org/xml/rss.xml";
-```
-
-12. Bluesky — Kabar Warga (public API)
-
-```ts
-const BSKY_SEARCH =
-  "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q={query}";
-```
-
-13. Tile Basemap Peta (OSM & Esri)
+13. Tile Basemap Peta (Esri)
 
 ```ts
 const TILES = {
-  osm:         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   esriStreet:  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
   esriSat:     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   // label nama tempat + garis jalan di atas citra satelit (Monev Map globe)
@@ -144,7 +130,8 @@ const TILES = {
 
 #Ringkasan
 
-- **12 API eksternal gratis tanpa kunci** (kode di atas).
+- **10 API eksternal gratis tanpa kunci** (kode di atas).
 - **5 layanan berkunci** (Firebase, Supabase, FIRMS, reCAPTCHA, Gemini).
 - **9 route internal** sebagai proxy/penggabung.
-- Total: **~17 sumber data** — semuanya gratis/free tier.
+- Total: **~15 sumber data** — semuanya gratis/free tier.
+- Dihapus: GDACS (global, tidak sinkron fokus Indonesia), Bluesky (tidak terverifikasi, tumpang-tindih PetaBencana), tile OSM (belum dipakai).
