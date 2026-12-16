@@ -134,26 +134,20 @@ export async function fetchWeatherGrid(): Promise<WeatherPoint[]> {
   });
 }
 
-/** Sampling vektor angin terdekat dari grid (untuk partikel). */
+/* Jumlah kolom grid (fetchWeatherGrid mengisi row-major: lat luar, lon dalam) */
+const GRID_COLS =
+  Math.round((WEATHER_RECT.east - WEATHER_RECT.west) / LON_STEP) + 1;
+
+/** Sampling vektor angin O(1) via index grid — dipanggil per partikel
+ *  per frame, jadi linear scan (cara lama) terlalu mahal. */
 export function sampleWind(
   grid: WeatherPoint[],
   lat: number,
   lon: number
-): { u: number; v: number; speed: number; gust: number } | null {
-  let best: WeatherPoint | null = null;
-  let bestD = Infinity;
-  const cosLat = Math.cos((lat * Math.PI) / 180);
-  for (const g of grid) {
-    const dx = (g.lon - lon) * cosLat;
-    const dy = g.lat - lat;
-    const d = dx * dx + dy * dy;
-    if (d < bestD) {
-      bestD = d;
-      best = g;
-    }
-  }
-  if (!best || bestD > 30) return null;
-  return { u: best.u, v: best.v, speed: best.speed, gust: best.gust };
+): WeatherPoint | null {
+  const row = Math.round((lat - WEATHER_RECT.south) / LAT_STEP);
+  const col = Math.round((lon - WEATHER_RECT.west) / LON_STEP);
+  return grid[row * GRID_COLS + col] ?? null;
 }
 
 /** Suhu aktual & terasa terinterpolasi di titik klik (IDW seluruh grid). */

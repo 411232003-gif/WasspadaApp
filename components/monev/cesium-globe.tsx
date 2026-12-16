@@ -557,7 +557,7 @@ export default function CesiumGlobe({
     loadCesium().then((Cesium) => {
       if (cancelled) return;
       const scene = viewer.scene;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const resize = () => {
         canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
         canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -574,7 +574,7 @@ export default function CesiumGlobe({
         viewer.camera.moveStart.removeEventListener(onMoveStart);
 
       const { west, south, east, north } = WEATHER_RECT;
-      const N = window.innerWidth < 768 ? 650 : 1700;
+      const N = window.innerWidth < 768 ? 300 : 800;
       const spawn = () => ({
         lat: south + Math.random() * (north - south),
         lon: west + Math.random() * (east - west),
@@ -597,12 +597,15 @@ export default function CesiumGlobe({
       const K = 0.0045;
       const MAX_JUMP = 90 * dpr;
 
+      /* ~30fps cukup untuk efek angin — separuh beban CPU dibanding 60fps */
+      let frame = 0;
       const step = () => {
         if (cancelled) return;
         raf = requestAnimationFrame(step);
+        if (++frame & 1) return;
         /* jejak memudar */
         ctx.globalCompositeOperation = "destination-out";
-        ctx.fillStyle = "rgba(0,0,0,0.15)";
+        ctx.fillStyle = "rgba(0,0,0,0.22)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.globalCompositeOperation = "source-over";
         ctx.lineWidth = Math.max(0.8, dpr * 0.7);
