@@ -159,16 +159,6 @@ export async function fetchNews(): Promise<NewsResponse> {
   }
 }
 
-export function findTargetVolcano(
-  volcanoes: Volcano[],
-  targetName: string
-): Volcano | null {
-  const normalized = targetName.toLowerCase();
-  return (
-    volcanoes.find((v) => v.name.toLowerCase().includes(normalized)) || null
-  );
-}
-
 export function levelFromEarthquake(magnitude: number): 1 | 2 | 3 | 4 {
   if (magnitude >= 6.0) return 4;
   if (magnitude >= 5.5) return 3;

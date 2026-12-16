@@ -15,6 +15,19 @@ export function isSupabaseConfigured() {
   return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
 
+// URL storage Supabase dari project LAMA (migrasi akun) sudah mati —
+// deteksi di awal supaya komponen tidak menembak domain yang tidak resolve.
+export function isDeadStorageUrl(src: string): boolean {
+  try {
+    const host = new URL(src).hostname;
+    if (!host.endsWith(".supabase.co")) return false;
+    const current = SUPABASE_URL ? new URL(SUPABASE_URL).hostname : "";
+    return host !== current;
+  } catch {
+    return false;
+  }
+}
+
 function requireConfig() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     throw new Error(

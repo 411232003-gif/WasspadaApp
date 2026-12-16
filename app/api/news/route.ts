@@ -53,11 +53,6 @@ function xmlTag(block: string, tag: string): string | undefined {
   return m ? decodeXml(m[2].trim()) : undefined;
 }
 
-function xmlAttr(block: string, tag: string, attr: string): string | undefined {
-  const m = block.match(new RegExp(`<${tag}[^>]*${attr}="([^"]*)"`));
-  return m ? decodeXml(m[1]) : undefined;
-}
-
 async function fetchPetaBencana(): Promise<NewsItem[]> {
   const res = await fetch(
     "https://api.petabencana.id/reports?timeperiod=86400&format=json",
@@ -126,7 +121,7 @@ async function fetchGdacs(): Promise<NewsItem[]> {
       title,
       text: desc || severity || "",
       url: link,
-      imageUrl: xmlAttr(block, "enclosure", "url"),
+      // enclosure imgtemp/*.png GDACS redirect-loop (ERR_TOO_MANY_REDIRECTS) — jangan dipakai
       author: "GDACS (UN/EU)",
       createdAt: pubDate ? new Date(pubDate).toISOString() : new Date().toISOString(),
       meta: [

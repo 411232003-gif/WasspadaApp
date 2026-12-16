@@ -10,7 +10,6 @@
   --color-card: var(--card);
   --color-card-border: var(--card-border);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 html[data-theme="dark"] {

@@ -23,6 +23,39 @@ import { useSmartPolling } from "@/lib/use-smart-polling";
 
 type SourceKey = NewsItem["source"];
 
+function NewsImage({
+  src,
+  href,
+  title,
+}: {
+  src: string;
+  href: string;
+  title: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mb-3 block overflow-hidden rounded-xl border border-card-border"
+    >
+      <Image
+        src={src}
+        alt={title}
+        width={800}
+        height={320}
+        sizes="(max-width: 640px) 100vw, 50vw"
+        unoptimized
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="h-40 w-full object-cover transition-transform hover:scale-[1.02]"
+      />
+    </a>
+  );
+}
+
 const SOURCE_META: Record<
   SourceKey,
   { label: string; color: string; icon: LucideIcon }
@@ -170,23 +203,7 @@ export function NewsFeed() {
               </div>
 
               {item.imageUrl ? (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mb-3 block overflow-hidden rounded-xl border border-card-border"
-                >
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.title}
-                    width={800}
-                    height={320}
-                    sizes="(max-width: 640px) 100vw, 50vw"
-                    unoptimized
-                    loading="lazy"
-                    className="h-40 w-full object-cover transition-transform hover:scale-[1.02]"
-                  />
-                </a>
+                <NewsImage src={item.imageUrl} href={item.url} title={item.title} />
               ) : (
                 <a
                   href={item.url}

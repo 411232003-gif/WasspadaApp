@@ -5,7 +5,6 @@ import {
   Activity,
   Flame,
   RefreshCw,
-  Save,
   MapPin,
 } from "lucide-react";
 import { GlassCard } from "@/components/glass-card";
@@ -16,7 +15,6 @@ import {
   BmkgResponse,
   PvmbgResponse,
 } from "@/lib/live-api";
-import { pushAlert } from "@/lib/firestore";
 import { ALERT_LEVELS } from "@/lib/alert-context";
 import { useSmartPolling } from "@/lib/use-smart-polling";
 
@@ -36,7 +34,6 @@ export function LiveDataPanel() {
   const [bmkg, setBmkg] = useState<BmkgResponse | null>(null);
   const [pvmbg, setPvmbg] = useState<PvmbgResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [logStatus, setLogStatus] = useState<string | null>(null);
   const [showNormalVolcanoes, setShowNormalVolcanoes] = useState(false);
 
   const load = async () => {
@@ -70,53 +67,6 @@ export function LiveDataPanel() {
     ? sortedVolcanoes
     : attentionVolcanoes;
 
-  const logEarthquake = async () => {
-    if (!bmkg?.latest) return;
-    const eq = bmkg.latest;
-    const magnitude = eq.magnitude;
-    if (magnitude === null) return;
-    try {
-      const level = levelFromEarthquake(magnitude);
-      await pushAlert({
-        type: "earthquake",
-        title: `Gempa bumi berkekuatan ${magnitude}`,
-        description: eq.location || "Gempa terkini",
-        level,
-        magnitude,
-        depth: eq.depthKm ?? undefined,
-        location: eq.location ?? undefined,
-        tsunamiPotential: eq.potential ?? undefined,
-      });
-      setLogStatus("Gempa tersimpan di riwayat");
-    } catch (e) {
-      setLogStatus(
-        e instanceof Error ? e.message : "Gagal menyimpan ke riwayat"
-      );
-    }
-    setTimeout(() => setLogStatus(null), 3000);
-  };
-
-  const logHighAlertVolcanoes = async () => {
-    if (highAlert.length === 0) return;
-    try {
-      for (const v of highAlert) {
-        await pushAlert({
-          type: "volcano",
-          title: `${v.name} - ${v.status}`,
-          description: `Status gunung api ${v.name} saat ini ${v.status}.`,
-          level: v.level,
-          volcanoStatus: v.status,
-        });
-      }
-      setLogStatus(`${highAlert.length} status gunung tersimpan di riwayat`);
-    } catch (e) {
-      setLogStatus(
-        e instanceof Error ? e.message : "Gagal menyimpan ke riwayat"
-      );
-    }
-    setTimeout(() => setLogStatus(null), 3000);
-  };
-
   return (
     <GlassCard className="p-5">
       <div className="mb-4">
@@ -126,9 +76,6 @@ export function LiveDataPanel() {
             <h3 className="text-sm font-semibold text-fg">Info Bencana Terkini</h3>
           </div>
           <div className="flex items-center gap-2">
-            {logStatus && (
-              <span className="text-xs text-fg-muted">{logStatus}</span>
-            )}
             <button
               onClick={load}
               disabled={loading}
@@ -192,16 +139,6 @@ export function LiveDataPanel() {
               </p>
               <p className="text-[10px] text-fg-muted">
                 {formatTime(bmkg.latest.timestamp)}
-              </p>
-              <button
-                onClick={logEarthquake}
-                type="button"
-                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent/10 py-1.5 text-xs font-medium text-accent hover:bg-accent/20"
-              >
-                <Save className="h-3.5 w-3.5" /> Simpan ke Riwayat
-              </button>
-              <p className="mt-1.5 text-center text-[10px] leading-relaxed text-fg-muted">
-                Simpan sebagai catatan — data di atas akan berganti saat ada gempa baru.
               </p>
             </div>
           ) : (
@@ -272,20 +209,6 @@ export function LiveDataPanel() {
             </>
           ) : (
             <p className="text-sm text-fg-muted">Data gunung api belum tersedia.</p>
-          )}
-          {highAlert.length > 0 && (
-            <button
-              onClick={logHighAlertVolcanoes}
-              type="button"
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent/10 py-1.5 text-xs font-medium text-accent hover:bg-accent/20"
-            >
-              <Save className="h-3.5 w-3.5" /> Simpan Semua Status Siaga/Awas
-            </button>
-          )}
-          {highAlert.length > 0 && (
-            <p className="text-center text-[10px] text-fg-muted">
-              Disimpan ke halaman Peringatan sebagai catatan riwayat.
-            </p>
           )}
         </div>
       </div>

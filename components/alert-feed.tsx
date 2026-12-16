@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Activity,
   Flame,
@@ -10,32 +10,32 @@ import {
   Rss,
 } from "lucide-react";
 import { GlassCard } from "@/components/glass-card";
-import { subscribeAlerts, AlertDoc } from "@/lib/firestore";
 import { fetchBMKG, fetchPVMBG, levelFromEarthquake } from "@/lib/live-api";
-import { Timestamp } from "firebase/firestore";
 import { ALERT_LEVELS } from "@/lib/alert-context";
 import { useSmartPolling } from "@/lib/use-smart-polling";
 
-function formatTime(value: Timestamp | number | null | undefined) {
-  if (!value) return "-";
-  const date =
-    typeof value === "number"
-      ? new Date(value)
-      : (value as unknown as { toDate: () => Date }).toDate();
-  return date.toLocaleString("id-ID", {
+interface AlertDoc {
+  id: string;
+  type: "earthquake" | "volcano";
+  title: string;
+  description: string;
+  level: 1 | 2 | 3 | 4;
+  magnitude?: number;
+  depth?: number;
+  location?: string;
+  tsunamiPotential?: string;
+  volcanoStatus?: string;
+  createdAt: number;
+}
+
+function formatTime(value: number) {
+  return new Date(value).toLocaleString("id-ID", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     day: "2-digit",
     month: "short",
   });
-}
-
-function toMillis(value: AlertDoc["createdAt"] | null | undefined) {
-  if (!value) return 0;
-  if (typeof value === "number") return value;
-  const d = (value as unknown as { toDate?: () => Date }).toDate?.();
-  return d ? d.getTime() : 0;
 }
 
 function parseTime(iso: string | null | undefined): number {
@@ -86,18 +86,9 @@ async function fetchLiveAlerts(): Promise<AlertDoc[]> {
 }
 
 export function AlertFeed({ limit = 10 }: { limit?: number }) {
-  const [firestoreAlerts, setFirestoreAlerts] = useState<AlertDoc[]>([]);
   const [liveAlerts, setLiveAlerts] = useState<AlertDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    const unsubscribe = subscribeAlerts((data) => {
-      setFirestoreAlerts(data);
-      setPage(1);
-    });
-    return unsubscribe;
-  }, []);
 
   const load = async () => {
     try {
@@ -113,17 +104,10 @@ export function AlertFeed({ limit = 10 }: { limit?: number }) {
     isAlertActive: liveAlerts.some((alert) => alert.level >= 3),
   });
 
-  const alerts = useMemo(() => {
-    const seen = new Set<string>();
-    return [...firestoreAlerts, ...liveAlerts]
-      .filter((a) => {
-        const key = `${a.type}|${a.title}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
-      .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-  }, [firestoreAlerts, liveAlerts]);
+  const alerts = useMemo(
+    () => [...liveAlerts].sort((a, b) => b.createdAt - a.createdAt),
+    [liveAlerts]
+  );
 
   const pageSize = limit;
   const totalPages = Math.max(1, Math.ceil(alerts.length / pageSize));
@@ -151,7 +135,6 @@ export function AlertFeed({ limit = 10 }: { limit?: number }) {
       {paged.map((alert) => {
         const level = ALERT_LEVELS[alert.level];
         const Icon = alert.type === "earthquake" ? Activity : Flame;
-        const isLive = alert.id.startsWith("bmkg-") || alert.id.startsWith("pvmbg-");
         return (
           <GlassCard key={alert.id} className="p-4">
             <div className="flex items-start gap-3">
@@ -182,11 +165,7 @@ export function AlertFeed({ limit = 10 }: { limit?: number }) {
                 <p className="mt-1 text-sm text-fg-muted">{alert.description}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-fg-muted">
                   <span className="capitalize">
-                    {isLive
-                      ? `${alert.type === "earthquake" ? "gempa" : "gunung api"} · Terkini`
-                      : alert.type === "earthquake"
-                        ? "gempa"
-                        : "gunung api"}
+                    {alert.type === "earthquake" ? "gempa" : "gunung api"} · Terkini
                   </span>
                   {alert.magnitude !== undefined && (
                     <span>Kekuatan {alert.magnitude}</span>

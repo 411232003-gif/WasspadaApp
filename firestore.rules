@@ -16,16 +16,6 @@ service cloud.firestore {
              && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
-    // Public alert feed. Anyone can read; only authenticated users can post,
-    // and they must tag the alert with their own uid.
-    match /disaster_alerts/{doc} {
-      allow read: if true;
-      allow create: if isAuthenticated()
-                     && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isAuthenticated()
-                             && resource.data.userId == request.auth.uid;
-    }
-
     // Validasi field pesan yang dipakai bersama oleh chat publik & grup.
     function validMessage() {
       return request.resource.data.userId == request.auth.uid

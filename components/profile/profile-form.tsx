@@ -159,6 +159,7 @@ export function ProfileForm() {
               width={96}
               height={96}
               unoptimized
+              onError={() => setExistingPhoto(null)}
               className="h-full w-full object-cover"
             />
           ) : (

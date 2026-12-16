@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -23,26 +24,6 @@ import {
   Timestamp,
 } from "firebase/firestore";
 import { db, ensureUser, isFirebaseConfigured } from "./firebase";
-
-export type AlertType = "earthquake" | "volcano";
-
-export interface AlertDoc {
-  id: string;
-  type: AlertType;
-  title: string;
-  description: string;
-  level: 1 | 2 | 3 | 4;
-  magnitude?: number;
-  depth?: number;
-  location?: string;
-  tsunamiPotential?: string;
-  volcanoStatus?: string;
-  userId?: string;
-  createdAt: Timestamp | number;
-}
-
-export type AlertInput = Omit<AlertDoc, "id" | "createdAt" | "userId">;
-type AlertCallback = (alerts: AlertDoc[]) => void;
 
 export interface BookmarkDoc {
   id: string;
@@ -170,7 +151,6 @@ export async function fetchOlderChatMessages(args: {
   };
 }
 
-const COLLECTION_ALERTS = "disaster_alerts";
 const COLLECTION_BOOKMARKS = "kelurahan_bookmarks";
 const COLLECTION_SUBSCRIPTIONS = "alert_subscriptions";
 const COLLECTION_MESSAGES = "community_messages";
@@ -198,44 +178,6 @@ function userBookmarksPath(userId: string) {
 
 function userSubscriptionsPath(userId: string) {
   return collection(requireDb(), "users", userId, COLLECTION_SUBSCRIPTIONS);
-}
-
-export async function pushAlert(data: AlertInput): Promise<string> {
-  const user = await ensureUser();
-  const firestore = requireDb();
-  if (!user) throw new Error("Gagal autentikasi pengguna anonim.");
-
-  const docRef = await addDoc(collection(firestore, COLLECTION_ALERTS), {
-    ...data,
-    userId: user.uid,
-    createdAt: serverTimestamp(),
-  });
-  return docRef.id;
-}
-
-export function subscribeAlerts(callback: AlertCallback): () => void {
-  if (!db) {
-    callback([]);
-    return () => {};
-  }
-
-  const q = query(
-    collection(db, COLLECTION_ALERTS),
-    orderBy("createdAt", "desc"),
-    limit(20)
-  );
-  return onSnapshot(
-    q,
-    (snapshot) => {
-      const alerts = snapshot.docs.map((docSnap) => ({
-        id: docSnap.id,
-        ...(docSnap.data() as AlertInput),
-        createdAt: docSnap.data().createdAt as Timestamp | number,
-      }));
-      callback(alerts);
-    },
-    () => callback([])
-  );
 }
 
 export async function addBookmark(data: BookmarkInput): Promise<string> {

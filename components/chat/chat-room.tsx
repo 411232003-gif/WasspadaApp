@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { GlassCard } from "@/components/glass-card";
 import { ChatMessageDoc } from "@/lib/firestore";
+import { isDeadStorageUrl } from "@/lib/supabase";
 import { Timestamp } from "firebase/firestore";
 
 export function formatChatTime(value: Timestamp | number | null | undefined) {
@@ -43,7 +44,7 @@ function msgMillis(value: ChatMessageDoc["createdAt"]) {
 }
 
 export function ChatImage({ src }: { src: string }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(() => isDeadStorageUrl(src));
   if (failed) {
     return (
       <p className="mt-1.5 flex items-center gap-1.5 rounded-xl border border-card-border bg-black/20 px-3 py-2 text-[11px] italic text-fg-muted">
@@ -74,7 +75,9 @@ export function ChatImage({ src }: { src: string }) {
 }
 
 export function ChatAvatar({ src, name }: { src?: string; name: string }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(() =>
+    src ? isDeadStorageUrl(src) : false
+  );
   if (src && !failed) {
     return (
       <Image
