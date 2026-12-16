@@ -43,3 +43,16 @@ next-env.d.ts
 
 # cesium static assets (disalin otomatis via postinstall)
 /public/cesium
+
+# materi laporan — bukan bagian aplikasi
+/Laporan WasspadaApp/
+
+# konfig IDE lokal
+/.idea/
+
+# gambar sumber mentah (versi yang dipakai aplikasi: banner-*.jpg, logo.png,
+# splash-*.png, icon-*.jpeg, apple-touch-icon.png)
+/public/Gemini_Generated_Image_*
+/public/images/Dasbor Bencana Neon Indonesia.png
+/public/images/Ikon Pemantauan Bencana Global.png
+/public/images/Pemantauan Bencana Futuristik Indonesia.png

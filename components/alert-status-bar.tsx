@@ -1,41 +1,112 @@
 "use client";
 
-import { useState } from "react";
-import { AlertTriangle, ShieldCheck, MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MapPin } from "lucide-react";
 import { useAlert } from "@/lib/alert-context";
 
 /**
- * Ilustrasi status — mencari /images/status-<level>.png dulu,
- * lalu fallback ke /images/status.png, terakhir ikon bawaan.
+ * Latar banner — carousel dari daftar file di /images/banners.json.
+ * Tambah gambar = taruh file di public/images lalu cantumkan namanya
+ * di banners.json. Geser otomatis tiap 7 detik; pengguna juga bisa
+ * swipe/drag kiri-kanan. Tanpa daftar apa pun, panel tetap polos.
  */
-function StatusIllustration({
-  level,
-  isHazard,
-  color,
-}: {
-  level: number;
-  isHazard: boolean;
-  color: string;
-}) {
-  const [step, setStep] = useState(0);
-  const candidates = [`/images/status-${level}.png`, "/images/status.png"];
+function BannerBackground() {
+  const [slides, setSlides] = useState<string[]>([]);
+  const [idx, setIdx] = useState(0);
+  const dragX = useRef<number | null>(null);
+  const paused = useRef(false);
 
-  if (step >= candidates.length) {
-    return isHazard ? (
-      <AlertTriangle className="h-6 w-6" style={{ color: "#ef4444" }} />
-    ) : (
-      <ShieldCheck className="h-6 w-6" style={{ color }} />
-    );
-  }
+  // Ambil daftar slide dari manifest — tanpa probing, tanpa 404 di console.
+  useEffect(() => {
+    let alive = true;
+    fetch("/images/banners.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        if (!alive || !Array.isArray(list)) return;
+        setSlides(
+          list
+            .filter((n): n is string => typeof n === "string")
+            .map((n) => `/images/${n}`)
+        );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const active = slides.length ? slides[idx % slides.length] : null;
+
+  // Geser otomatis tiap 7 detik saat ada lebih dari 1 gambar.
+  useEffect(() => {
+    if (slides.length < 2) return;
+    const t = setInterval(() => {
+      if (!paused.current) setIdx((i) => (i + 1) % slides.length);
+    }, 7000);
+    return () => clearInterval(t);
+  }, [slides.length]);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    dragX.current = e.clientX;
+    paused.current = true;
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    paused.current = false;
+    if (dragX.current == null || slides.length < 2) return;
+    const dx = e.clientX - dragX.current;
+    dragX.current = null;
+    if (Math.abs(dx) > 40)
+      setIdx(
+        (i) =>
+          (((dx < 0 ? i + 1 : i - 1) % slides.length) + slides.length) %
+          slides.length
+      );
+  };
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={candidates[step]}
-      alt=""
-      onError={() => setStep((s) => s + 1)}
-      className="h-12 w-12 object-contain sm:h-14 sm:w-14"
-    />
+    <div
+      className="absolute inset-0 z-[1] select-none"
+      style={{ touchAction: "pan-y" }}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerLeave={() => {
+        dragX.current = null;
+        paused.current = false;
+      }}
+      onPointerCancel={() => {
+        dragX.current = null;
+        paused.current = false;
+      }}
+    >
+      {slides.map((url) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={url}
+          src={url}
+          alt=""
+          aria-hidden
+          draggable={false}
+          onError={() => setSlides((s) => s.filter((u) => u !== url))}
+          className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
+          style={{ opacity: url === active ? 0.35 : 0 }}
+        />
+      ))}
+      {slides.length > 1 && (
+        <div className="absolute bottom-2 right-3 flex gap-1">
+          {slides.map((u, i) => (
+            <button
+              key={u}
+              type="button"
+              aria-label={`Slide ${i + 1}`}
+              onClick={() => setIdx(i)}
+              className={`h-1.5 w-1.5 rounded-full border-none p-0 ${
+                u === active ? "bg-white" : "bg-white/40"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -63,24 +134,13 @@ export function AlertStatusBar() {
         }`,
       }}
     >
+      <BannerBackground />
       <div
         className="absolute inset-0 opacity-10"
         style={{ backgroundColor: isHazard ? "#ef4444" : alertConfig.color }}
       />
       <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div
-            className="flex shrink-0 items-center justify-center rounded-xl px-2 py-1"
-            style={{
-              backgroundColor: `${isHazard ? "#ef4444" : alertConfig.color}12`,
-            }}
-          >
-            <StatusIllustration
-              level={alertConfig.level}
-              isHazard={isHazard}
-              color={isHazard ? "#ef4444" : alertConfig.color}
-            />
-          </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
