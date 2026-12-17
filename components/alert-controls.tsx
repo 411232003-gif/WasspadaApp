@@ -86,6 +86,28 @@ export function AlertControls({ className = "" }: { className?: string }) {
         Siaga/Awas) memicu sirene otomatis — walau suara dimatikan. Tombol
         Suara Mati menghentikan bunyi yang sedang berjalan
         {isInDangerZone ? " (bahaya aktif sekarang)" : ""}.
+        <span className="mt-1.5 block">
+          Sirene dihitung akurat dari data resmi BMKG/PVMBG dan lokasi
+          Anda saat ini. Jika berbunyi, ikuti pengumuman resmi di{" "}
+          <a
+            href="https://magma.esdm.go.id"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-accent underline underline-offset-2"
+          >
+            MAGMA Indonesia
+          </a>{" "}
+          dan{" "}
+          <a
+            href="https://www.bmkg.go.id"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-accent underline underline-offset-2"
+          >
+            BMKG
+          </a>
+          .
+        </span>
       </p>
     </div>
   );
