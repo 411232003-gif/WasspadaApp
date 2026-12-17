@@ -5,9 +5,9 @@ const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const SUPABASE_BUCKET =
   process.env.NEXT_PUBLIC_SUPABASE_BUCKET || "chat-images";
 
-const MAX_SIZE_BYTES = 5 * 1024 * 1024;
-const TARGET_BYTES = 4.5 * 1024 * 1024;
-const MAX_DIMENSION = 1920;
+const MAX_SIZE_BYTES = 300 * 1024;
+const TARGET_BYTES = 280 * 1024;
+const MAX_DIMENSION = 1280;
 
 export const CHAT_IMAGE_TTL_MS = 5 * 24 * 60 * 60 * 1000;
 
@@ -76,13 +76,15 @@ async function resizeImage(file: File): Promise<Blob> {
 
   let quality = 0.85;
   let blob = await canvasToBlob(canvas, "image/jpeg", quality);
-  while (blob && blob.size > TARGET_BYTES && quality > 0.4) {
+  while (blob && blob.size > TARGET_BYTES && quality > 0.3) {
     quality -= 0.15;
     blob = await canvasToBlob(canvas, "image/jpeg", quality);
   }
 
   if (!blob) return file;
-  return blob.size < file.size || file.size > MAX_SIZE_BYTES ? blob : file;
+  // Bucket hanya menerima image/jpeg — selalu kirim hasil encode JPEG,
+  // kecuali file asli sudah JPEG dan lebih kecil.
+  return file.type === "image/jpeg" && file.size <= blob.size ? file : blob;
 }
 
 export async function uploadChatImage(file: File): Promise<string> {
@@ -91,14 +93,20 @@ export async function uploadChatImage(file: File): Promise<string> {
     throw new Error("File harus berupa gambar.");
   }
 
-  const blob = await resizeImage(file);
+  const blob =
+    file.type === "image/jpeg" && file.size <= TARGET_BYTES
+      ? file
+      : await resizeImage(file);
+  if (blob.type !== "image/jpeg") {
+    throw new Error("Gambar tidak dapat diproses menjadi JPEG.");
+  }
   if (blob.size > MAX_SIZE_BYTES) {
-    throw new Error("Gambar tidak dapat dikompres di bawah 5 MB.");
+    throw new Error("Gambar tidak dapat dikompres di bawah 300 KB.");
   }
 
   const baseName = file.name.replace(/\.[^.]+$/, "");
   const safeName = baseName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-50);
-  const ext = blob.type === "image/jpeg" ? "jpg" : "img";
+  const ext = "jpg";
   const path = `${Date.now()}-${Math.random()
     .toString(36)
     .slice(2, 8)}-${safeName}.${ext}`;

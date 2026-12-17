@@ -273,11 +273,41 @@ export function AlertProvider({ children }: { children: ReactNode }) {
     : null;
 
   const userZone = userDistanceKm !== null ? getZone(userDistanceKm) : null;
-  const isInKrb3 = userDistanceKm !== null && userDistanceKm <= 3;
-  const kelurahanZone = nearestVolcano
-    ? getZone(nearestVolcano.distanceKm)
-    : null;
+
+  /* Zona bahaya = dekat bahaya yang SEDANG naik statusnya (level ≥3).
+     Jarak ke kelurahan/gunung yang statusnya Normal tidak dihitung —
+     kalau dihitung, sirene bisa bunyi padahal kondisi aman. */
+  const elevatedHazards: [number, number][] = [];
+  for (const v of volcanoes) {
+    if (v.level >= 3 && v.lat != null && v.lon != null) {
+      elevatedHazards.push([v.lat, v.lon]);
+    }
+  }
+  for (const e of earthquakes) {
+    if (
+      e.coordinates &&
+      e.magnitude != null &&
+      levelFromEarthquake(e.magnitude) >= 3
+    ) {
+      elevatedHazards.push(e.coordinates);
+    }
+  }
+  const userHazardKm =
+    userLocation && elevatedHazards.length > 0
+      ? Math.min(
+          ...elevatedHazards.map((h) =>
+            haversineKm([userLocation.lat, userLocation.lon], h)
+          )
+        )
+      : null;
+  const kelurahanHazardKm =
+    elevatedHazards.length > 0
+      ? Math.min(...elevatedHazards.map((h) => haversineKm(disasterCenter, h)))
+      : null;
+  const kelurahanZone =
+    kelurahanHazardKm !== null ? getZone(kelurahanHazardKm) : null;
   const kelurahanInDanger = kelurahanZone === "Zona Merah";
+  const isInKrb3 = userHazardKm !== null && userHazardKm <= 3;
   const isInDangerZone = alertLevel === 4 || isInKrb3 || kelurahanInDanger;
 
   useEffect(() => {

@@ -306,8 +306,11 @@ export default function CesiumGlobe({
         });
         viewerRef.current = viewer;
 
-        /* HP layar retina → cap resolusi render 1.5x agar tidak ngelag */
-        viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 1.5);
+        /* HP layar retina → cap resolusi render lebih rendah agar tidak ngelag */
+        viewer.resolutionScale = Math.min(
+          window.devicePixelRatio || 1,
+          window.innerWidth < 768 ? 1.25 : 1.5
+        );
 
         viewer.scene.globe.baseColor = Cesium.Color.BLACK;
         viewer.scene.globe.showGroundAtmosphere = true;

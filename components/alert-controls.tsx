@@ -69,9 +69,9 @@ export function AlertControls({ className = "" }: { className?: string }) {
       </div>
 
       <p className="mt-3 text-[11px] text-fg-muted">
-        Status di atas dihitung otomatis dari data resmi terbaru.
-        Bunyi peringatan akan terdengar otomatis saat status Awas atau
-        lokasi Anda masuk zona bahaya
+        Status dihitung otomatis dari data resmi terbaru. Sirene berbunyi
+        otomatis saat status Awas, atau Anda/kelurahan pantauan ≤3 km dari
+        bahaya berstatus Siaga/Awas
         {isInDangerZone ? " (aktif sekarang)" : ""}.
       </p>
     </div>

@@ -19,7 +19,7 @@ html[data-theme="dark"] {
   --fg-muted: #94a3b8;
   --accent: #22c55e;
   --accent-secondary: #a855f7;
-  --card: rgba(14, 17, 40, 0.62);
+  --card: rgba(14, 17, 40, 0.88);
   --card-border: rgba(168, 85, 247, 0.3);
   --glow: rgba(168, 85, 247, 0.22);
 }
@@ -31,7 +31,7 @@ html[data-theme="light"] {
   --fg-muted: #475569;
   --accent: #16a34a;
   --accent-secondary: #9333ea;
-  --card: rgba(255, 255, 255, 0.68);
+  --card: rgba(255, 255, 255, 0.92);
   --card-border: rgba(147, 51, 234, 0.28);
   --glow: rgba(34, 197, 94, 0.22);
 }
@@ -59,8 +59,8 @@ body {
 
 .glass-panel {
   background: var(--card);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid var(--card-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -192,8 +192,8 @@ html[data-theme="light"] .gs-wrap {
   top: 5.5rem;
   bottom: 1.5rem;
   background: rgba(255, 255, 255, 0.07);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 2px solid rgba(168, 85, 247, 0.25);
   box-shadow:
     0 25px 60px rgba(0, 0, 0, 0.45),
@@ -305,8 +305,8 @@ html[data-theme="light"] .gs-panel {
   background:
     radial-gradient(130% 120% at 28% 8%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05) 42%, transparent 62%),
     linear-gradient(160deg, #2b2b47, #0c0c18);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     0 10px 22px rgba(0, 0, 0, 0.5),
@@ -945,7 +945,7 @@ html[data-theme="light"] .gs-account:hover {
 }
 
 .t3d-switch input:checked+.t3d-btn .t3d-light {
-  animation: t3d-flicker 0.2s infinite 0.3s;
+  animation: t3d-flicker 0.2s 0.3s 4 forwards;
 }
 
 .t3d-dots {
@@ -1188,8 +1188,8 @@ html[data-theme="light"] .gs-account:hover {
   inset: 0;
   z-index: 45;
   background: rgba(3, 6, 18, 0.45);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   animation: mnav-fade 0.25s ease;
 }
 
@@ -1221,8 +1221,8 @@ html[data-theme="light"] .gs-account:hover {
   background:
     radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.14), transparent 45%),
     var(--card);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid var(--card-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
@@ -1308,8 +1308,8 @@ nav a[href].mnav-side {
   background:
     radial-gradient(130% 120% at 28% 10%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05) 42%, transparent 62%),
     linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03) 55%, rgba(0, 0, 0, 0.18));
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.55),
@@ -1427,8 +1427,8 @@ html[data-theme="light"] .mnav-side-btn {
   border: 1px solid var(--card-border);
   padding: 1px 7px;
   border-radius: 999px;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   white-space: nowrap;
 }
 
@@ -1449,8 +1449,8 @@ html[data-theme="light"] .mnav-side-btn {
   background:
     radial-gradient(130% 120% at 28% 8%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05) 42%, transparent 62%),
     linear-gradient(160deg, #2b2b47, #0c0c18);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     0 12px 26px rgba(0, 0, 0, 0.55),
@@ -1540,15 +1540,5 @@ html[data-theme="light"] .mnav-knob::before {
   .t3d-switch {
     transform: scale(0.6);
     transform-origin: top left;
-  }
-}
-/* Perf: backdrop-blur mahal saat scroll — cap radius di layar kecil.
-   (--card sudah 60%+ opaque jadi tetap terbaca tanpa blur besar.) */
-@media (max-width: 768px) {
-  .glass-panel,
-  .gs-panel,
-  .mnav-plate {
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
   }
 }
