@@ -21,7 +21,9 @@ interface PetaResponse {
 const INDONESIA_BBOX = "95,-11,141,6";
 const PETA_REPORTS_URL =
     "https://api.petabencana.id/reports?timeperiod=86400&format=json";
-const FIRMS_SOURCE = "VIIRS_SNPP_NRT";
+/* SNPP sudah tidak mengirim data NRT sejak Nov 2026 — pakai NOAA-20 + NOAA-21
+   yang masih aktif; keduanya digabung untuk cakupan overpass lebih rapat. */
+const FIRMS_SOURCES = ["VIIRS_NOAA21_NRT", "VIIRS_NOAA20_NRT"] as const;
 /* EONET bbox pakai urutan minLong,maxLat,maxLong,minLat — gratis tanpa key */
 const EONET_EVENTS_URL =
     "https://eonet.gsfc.nasa.gov/api/v3/events?category=wildfires&status=open&limit=50&bbox=95,6,141,-11";
@@ -109,7 +111,7 @@ function normalizeConfidence(value: string): FireConfidence {
     return "low";
 }
 
-function parseFirmsCsv(csv: string): FireDetection[] {
+function parseFirmsCsv(csv: string, fallbackSource: string): FireDetection[] {
     const [headerLine, ...rows] = csv.trim().split(/\r?\n/);
     if (!headerLine) return [];
 
@@ -135,7 +137,7 @@ function parseFirmsCsv(csv: string): FireDetection[] {
         );
         if (Number.isNaN(detectedAt.getTime())) return [];
 
-        const satellite = read(cells, "satellite") || FIRMS_SOURCE;
+        const satellite = read(cells, "satellite") || fallbackSource;
         const confidence = normalizeConfidence(read(cells, "confidence"));
         const frp = Number(read(cells, "frp"));
 
@@ -163,12 +165,27 @@ async function fetchPetaReports(): Promise<FireDetection[]> {
 }
 
 async function fetchFirmsDetections(mapKey: string): Promise<FireDetection[]> {
-    const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(
-        mapKey
-    )}/${FIRMS_SOURCE}/${INDONESIA_BBOX}/1`;
-    const response = await fetch(url, { next: { revalidate: 120 } });
-    if (!response.ok) throw new Error(`NASA FIRMS ${response.status}`);
-    return parseFirmsCsv(await response.text());
+    const results = await Promise.allSettled(
+        FIRMS_SOURCES.map(async (source) => {
+            const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(
+                mapKey
+            )}/${source}/${INDONESIA_BBOX}/1`;
+            const response = await fetch(url, { next: { revalidate: 120 } });
+            if (!response.ok) throw new Error(`NASA FIRMS ${response.status}`);
+            return parseFirmsCsv(await response.text(), source);
+        })
+    );
+
+    const detections = results.flatMap((r) =>
+        r.status === "fulfilled" ? r.value : []
+    );
+    const firstError = results.find((r) => r.status === "rejected");
+    if (detections.length === 0 && firstError) {
+        throw firstError.reason instanceof Error
+            ? firstError.reason
+            : new Error("NASA FIRMS tidak tersedia.");
+    }
+    return detections;
 }
 
 interface EonetGeometry {

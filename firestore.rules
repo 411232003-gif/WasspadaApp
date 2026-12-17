@@ -159,11 +159,8 @@ service cloud.firestore {
                              && request.resource.data.photoUrl.size() <= 1000));
     }
 
-    // User-scoped bookmarks and subscriptions.
+    // User-scoped alert subscriptions.
     match /users/{userId} {
-      match /kelurahan_bookmarks/{doc} {
-        allow read, create, update, delete: if isOwner(userId);
-      }
       match /alert_subscriptions/{doc} {
         allow read, create, update, delete: if isOwner(userId);
       }

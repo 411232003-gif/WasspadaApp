@@ -95,7 +95,7 @@ export function PomPomChat() {
   const {
     alertLevel,
     alertConfig,
-    selectedKelurahan,
+    watchedPlace,
     nearestVolcano,
     nearestEarthquake,
     latestEarthquake,
@@ -130,11 +130,9 @@ export function PomPomChat() {
       user?.displayName || user?.email?.split("@")[0] || "Tamu";
     let ctx = `Pengguna: ${nama}${user ? "" : " (belum login)"}.`;
     ctx += `\nStatus siaga aplikasi: Level ${alertLevel} — ${alertConfig.label}. Rekomendasi: ${alertConfig.recommendation}`;
-    if (selectedKelurahan) {
-      ctx += `\nKelurahan pantauan: ${selectedKelurahan.name_local}${
-        selectedKelurahan.parent_name_local
-          ? `, ${selectedKelurahan.parent_name_local}`
-          : ""
+    if (watchedPlace) {
+      ctx += `\nLokasi pantauan: ${watchedPlace.name}${
+        watchedPlace.parentName ? `, ${watchedPlace.parentName}` : ""
       }.`;
     }
     if (nearestVolcano) {
@@ -166,7 +164,7 @@ export function PomPomChat() {
     user,
     alertLevel,
     alertConfig,
-    selectedKelurahan,
+    watchedPlace,
     nearestVolcano,
     nearestEarthquake,
     latestEarthquake,

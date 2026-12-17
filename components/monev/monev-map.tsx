@@ -91,7 +91,7 @@ function computeCone(
 
 /* ---------- komponen utama ---------- */
 export default function MonevMap() {
-  const { disasterCenter, selectedKelurahan, nearestVolcano, nearestEarthquake } =
+  const { disasterCenter, watchedPlace, nearestVolcano, nearestEarthquake } =
     useAlert();
   const centerLat = disasterCenter[0];
   const centerLon = disasterCenter[1];
@@ -151,7 +151,7 @@ export default function MonevMap() {
     krb: false,
     plume: false,
     evacuation: false,
-    kelurahan: false,
+    lokasi: false,
   });
 
   const center = useMemo<[number, number]>(
@@ -252,7 +252,7 @@ export default function MonevMap() {
     lastTsRef.current = ts;
   }, [nearestEarthquake?.item?.timestamp, nearestEarthquake?.item?.magnitude]);
 
-  /* sumber abu: gunung terdekat kelurahan, fallback gunung level tertinggi */
+  /* sumber abu: gunung terdekat lokasi pantauan, fallback gunung level tertinggi */
   const plumeSource = useMemo<(Volcano & { lat: number; lon: number }) | null>(() => {
     const item = nearestVolcano?.item;
     if (item && item.lat != null && item.lon != null) {
@@ -307,7 +307,7 @@ export default function MonevMap() {
     { key: "krb", label: "Zona Bahaya" },
     { key: "plume", label: "Sebaran Abu" },
     { key: "evacuation", label: "Jalur Evakuasi" },
-    { key: "kelurahan", label: "Lokasi Pantauan" },
+    { key: "lokasi", label: "Lokasi Pantauan" },
   ];
 
   return (
@@ -318,7 +318,7 @@ export default function MonevMap() {
           earthquakes={earthquakes}
           fires={visibleFireDetections}
           center={center}
-          centerName={selectedKelurahan?.name_local || "Lokasi Pantauan"}
+          centerName={watchedPlace?.name || "Lokasi Pantauan"}
           safeZone={safeZoneCoords}
           plume={plume}
           krbCenter={layers.krb ? plumeOrigin : null}

@@ -89,12 +89,6 @@ const NOMINATIM_REVERSE =
 // Batasi maks ~1 request/detik — di-cache di lib/place-name.ts
 ```
 
-9. OpenAdminData — Wilayah Kelurahan Indonesia
-
-```ts
-const WILAYAH = "https://api.openadmindata.org/api/v1/id";
-```
-
 13. Tile Basemap Peta (Esri)
 
 ```ts
@@ -123,8 +117,8 @@ const TILES = {
 
 #Ringkasan
 
-- **9 API eksternal gratis tanpa kunci** (kode di atas).
+- **8 API eksternal gratis tanpa kunci** (kode di atas).
 - **5 layanan berkunci** (Firebase, Supabase, FIRMS, reCAPTCHA, Gemini).
-- **9 route internal** sebagai proxy/penggabung.
-- Total: **~14 sumber data** — semuanya gratis/free tier.
-- Dihapus: GDACS (global, tidak sinkron fokus Indonesia), Bluesky (tidak terverifikasi, tumpang-tindih PetaBencana), ReliefWeb (laporan PBB — terlalu umum, tidak fokus kejadian lokal), tile OSM (belum dipakai).
+- **8 route internal** sebagai proxy/penggabung.
+- Total: **~13 sumber data** — semuanya gratis/free tier.
+- Dihapus: GDACS (global, tidak sinkron fokus Indonesia), Bluesky (tidak terverifikasi, tumpang-tindih PetaBencana), ReliefWeb (laporan PBB — terlalu umum), OpenAdminData (konsep kelurahan dihapus — lokasi bebas via Nominatim), tile OSM (belum dipakai).

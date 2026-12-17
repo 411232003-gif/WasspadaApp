@@ -25,19 +25,6 @@ import {
 } from "firebase/firestore";
 import { db, ensureUser, isFirebaseConfigured } from "./firebase";
 
-export interface BookmarkDoc {
-  id: string;
-  name: string;
-  lat: number;
-  lon: number;
-  note?: string;
-  userId: string;
-  createdAt: Timestamp | number;
-}
-
-export type BookmarkInput = Omit<BookmarkDoc, "id" | "createdAt" | "userId">;
-type BookmarkCallback = (bookmarks: BookmarkDoc[]) => void;
-
 export interface SubscriptionDoc {
   id: string;
   volcanoName: string;
@@ -151,7 +138,6 @@ export async function fetchOlderChatMessages(args: {
   };
 }
 
-const COLLECTION_BOOKMARKS = "kelurahan_bookmarks";
 const COLLECTION_SUBSCRIPTIONS = "alert_subscriptions";
 const COLLECTION_MESSAGES = "community_messages";
 const COLLECTION_GROUPS = "chat_groups";
@@ -172,66 +158,8 @@ function toMillis(value: Timestamp | number | null | undefined): number {
   return d ? d.getTime() : 0;
 }
 
-function userBookmarksPath(userId: string) {
-  return collection(requireDb(), "users", userId, COLLECTION_BOOKMARKS);
-}
-
 function userSubscriptionsPath(userId: string) {
   return collection(requireDb(), "users", userId, COLLECTION_SUBSCRIPTIONS);
-}
-
-export async function addBookmark(data: BookmarkInput): Promise<string> {
-  const user = await ensureUser();
-  if (!user) throw new Error("Gagal autentikasi pengguna anonim.");
-
-  const docRef = await addDoc(userBookmarksPath(user.uid), {
-    ...data,
-    userId: user.uid,
-    createdAt: serverTimestamp(),
-  });
-  return docRef.id;
-}
-
-export async function removeBookmark(id: string): Promise<void> {
-  const user = await ensureUser();
-  if (!user) throw new Error("Gagal autentikasi pengguna anonim.");
-
-  await deleteDoc(doc(requireDb(), "users", user.uid, COLLECTION_BOOKMARKS, id));
-}
-
-export function subscribeBookmarks(callback: BookmarkCallback): () => void {
-  if (!db) {
-    callback([]);
-    return () => {};
-  }
-
-  const unsubscribePromise = ensureUser().then((user) => {
-    if (!user) {
-      callback([]);
-      return () => {};
-    }
-    const q = query(
-      userBookmarksPath(user.uid),
-      orderBy("createdAt", "desc"),
-      limit(20)
-    );
-    return onSnapshot(
-      q,
-      (snapshot) => {
-        const bookmarks: BookmarkDoc[] = snapshot.docs.map((docSnap) => ({
-          ...(docSnap.data() as BookmarkDoc),
-          id: docSnap.id,
-          createdAt: docSnap.data().createdAt as Timestamp | number,
-        }));
-        callback(bookmarks);
-      },
-      () => callback([])
-    );
-  });
-
-  return () => {
-    unsubscribePromise.then((unsubscribe) => unsubscribe());
-  };
 }
 
 export async function addSubscription(

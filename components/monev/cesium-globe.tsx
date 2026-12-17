@@ -74,7 +74,7 @@ export interface GlobeLayers {
   krb: boolean;
   plume: boolean;
   evacuation: boolean;
-  kelurahan: boolean;
+  lokasi: boolean;
 }
 
 export interface GlobeInfo {
@@ -789,12 +789,12 @@ export default function CesiumGlobe({
       };
 
       /* lokasi pantauan + cincin ancaman */
-      if (layers.kelurahan) {
+      if (layers.lokasi) {
         addPoint(center[0], center[1], "#facc15", 11, {
           title: centerName || "Lokasi Pantauan",
           source: "WasspadaApp",
           verified: true,
-          lines: ["Titik pemantauan utama kelurahan/desa."],
+          lines: ["Titik pantauan lokasi yang dipilih."],
           lat: center[0],
           lon: center[1],
         });

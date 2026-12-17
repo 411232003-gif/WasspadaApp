@@ -45,25 +45,6 @@ export interface VolcanoesResponse {
   error?: string;
 }
 
-export interface RegionEntity {
-  id: string;
-  name_local: string;
-  name_en: string;
-  slug: string;
-  lat: number;
-  lon: number;
-  parent_id?: string;
-  parent_name_local?: string;
-  postal_code?: string;
-}
-
-export interface WilayahResponse {
-  level: string;
-  count: number;
-  entities: RegionEntity[];
-  error?: string;
-}
-
 function errMsg(e: unknown): string {
   return e instanceof Error ? e.message : "Kesalahan tidak diketahui";
 }
@@ -95,27 +76,6 @@ export async function fetchVolcanoes(): Promise<VolcanoesResponse> {
     return await res.json();
   } catch (e) {
     return { volcanoes: [], updatedAt: new Date().toISOString(), error: errMsg(e) };
-  }
-}
-
-export async function fetchWilayah(
-  level: "province" | "regency" | "district" | "village",
-  slug?: string
-): Promise<WilayahResponse> {
-  const url = slug
-    ? `/api/wilayah?level=${level}&slug=${encodeURIComponent(slug)}`
-    : `/api/wilayah?level=${level}`;
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    return {
-      level: data.level || level,
-      count: data.count || 0,
-      entities: Array.isArray(data.entities) ? data.entities : [],
-    };
-  } catch (e) {
-    return { level, count: 0, entities: [], error: errMsg(e) };
   }
 }
 

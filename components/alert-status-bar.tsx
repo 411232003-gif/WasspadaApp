@@ -113,14 +113,14 @@ function BannerBackground() {
 export function AlertStatusBar() {
   const {
     alertConfig,
-    selectedKelurahan,
+    watchedPlace,
     nearestVolcano,
-    kelurahanZone,
-    kelurahanInDanger,
+    monitoredZone,
+    monitoredInDanger,
     isInKrb3,
     userZone,
   } = useAlert();
-  const isHazard = alertConfig.level === 4 || kelurahanInDanger;
+  const isHazard = alertConfig.level === 4 || monitoredInDanger;
 
   return (
     <div
@@ -162,14 +162,15 @@ export function AlertStatusBar() {
               </span>
             </div>
 
-            {selectedKelurahan ? (
+            {watchedPlace ? (
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-fg">
                 <MapPin className="h-3.5 w-3.5 text-fg-muted" />
-                <span className="font-semibold">{selectedKelurahan.name_local}</span>
-                <span className="text-fg-muted">•</span>
-                <span className="text-fg-muted">
-                  {selectedKelurahan.lat.toFixed(4)}, {selectedKelurahan.lon.toFixed(4)}
-                </span>
+                <span className="font-semibold">{watchedPlace.name}</span>
+                {watchedPlace.parentName && (
+                  <span className="truncate text-fg-muted">
+                    {watchedPlace.parentName}
+                  </span>
+                )}
               </div>
             ) : null}
 
@@ -186,21 +187,21 @@ export function AlertStatusBar() {
                 <span className="font-semibold text-fg">{nearestVolcano.item.name}</span>
                 {" "}({nearestVolcano.distanceKm.toFixed(1)} km) -{" "}
                 <span style={{ color: alertConfig.color }}>
-                  {kelurahanZone || "-"}
+                  {monitoredZone || "-"}
                 </span>
               </p>
             )}
 
-            {(alertConfig.evacuationCue || kelurahanInDanger || isInKrb3) && (
+            {(alertConfig.evacuationCue || monitoredInDanger || isInKrb3) && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {alertConfig.evacuationCue && (
                   <span className="rounded-lg bg-red-500/10 px-2.5 py-1 text-xs font-bold text-red-400">
                     {alertConfig.evacuationCue}
                   </span>
                 )}
-                {kelurahanInDanger && (
+                {monitoredInDanger && (
                   <span className="rounded-lg bg-red-500/10 px-2.5 py-1 text-xs font-bold text-red-400">
-                    {selectedKelurahan?.name_local} di {kelurahanZone} - SEGERA EVAKUASI
+                    {watchedPlace?.name} di {monitoredZone} - SEGERA EVAKUASI
                   </span>
                 )}
                 {isInKrb3 && (

@@ -1,11 +1,21 @@
 "use client";
 
-import { Volume2, VolumeX, Siren, Radio } from "lucide-react";
-import { useAlert, playEmergencySiren } from "@/lib/alert-context";
+import { useSyncExternalStore } from "react";
+import { Volume2, VolumeX, Siren, Square, Radio } from "lucide-react";
+import {
+  useAlert,
+  playEmergencySiren,
+  stopEmergencySiren,
+  isSirenPlaying,
+  subscribeSiren,
+} from "@/lib/alert-context";
+
+const sirenIdle = () => false;
 
 export function AlertControls({ className = "" }: { className?: string }) {
   const { alertConfig, audioEnabled, setAudioEnabled, isInDangerZone } =
     useAlert();
+  const sirenOn = useSyncExternalStore(subscribeSiren, isSirenPlaying, sirenIdle);
 
   return (
     <div className={`rounded-2xl glass-panel p-4 ${className}`}>
@@ -59,20 +69,23 @@ export function AlertControls({ className = "" }: { className?: string }) {
         </div>
 
         <button
-          onClick={playEmergencySiren}
+          onClick={() =>
+            sirenOn ? stopEmergencySiren() : playEmergencySiren()
+          }
           type="button"
           className="flex items-center gap-1.5 rounded-xl bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-400 hover:bg-red-500/20"
         >
-          <Siren className="h-4 w-4" />
-          Tes Sirene
+          {sirenOn ? <Square className="h-4 w-4" /> : <Siren className="h-4 w-4" />}
+          {sirenOn ? "Hentikan" : "Tes Sirene"}
         </button>
       </div>
 
       <p className="mt-3 text-[11px] text-fg-muted">
-        Status dihitung otomatis dari data resmi terbaru. Sirene berbunyi
-        otomatis saat status Awas, atau Anda/kelurahan pantauan ≤3 km dari
-        bahaya berstatus Siaga/Awas
-        {isInDangerZone ? " (aktif sekarang)" : ""}.
+        Status dihitung otomatis dari data resmi BMKG/PVMBG terbaru. Bahaya
+        nyata (status Awas atau lokasi Anda/pantauan ≤3 km dari ancaman
+        Siaga/Awas) memicu sirene otomatis — walau suara dimatikan. Tombol
+        Suara Mati menghentikan bunyi yang sedang berjalan
+        {isInDangerZone ? " (bahaya aktif sekarang)" : ""}.
       </p>
     </div>
   );

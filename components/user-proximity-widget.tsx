@@ -7,9 +7,10 @@ import { useAlert } from "@/lib/alert-context";
 export function UserProximityWidget() {
   const {
     userLocation,
+    userPlaceName,
     locationError,
     requestUserLocation,
-    userDistanceKm,
+    nearestVolcanoToUser,
     userZone,
     isInKrb3,
     isInDangerZone,
@@ -42,7 +43,7 @@ export function UserProximityWidget() {
         <div className="flex items-center gap-2">
           <Navigation className="h-5 w-5 text-accent" />
           <h3 className="text-sm font-semibold text-fg">
-            Jarak Anda dari Gunung
+            Jarak Anda dari Gunung Api
           </h3>
         </div>
         <button
@@ -61,7 +62,7 @@ export function UserProximityWidget() {
         </p>
       )}
 
-      {userLocation && userDistanceKm !== null ? (
+      {userLocation && nearestVolcanoToUser ? (
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             {isInDangerZone ? (
@@ -77,7 +78,7 @@ export function UserProximityWidget() {
             )}
             <div>
               <p className="text-2xl font-bold text-fg">
-                {userDistanceKm.toFixed(2)}{" "}
+                {nearestVolcanoToUser.distanceKm.toFixed(2)}{" "}
                 <span className="text-sm font-medium text-fg-muted">km</span>
               </p>
               <p className="text-sm font-medium" style={{ color: zoneColor }}>
@@ -105,15 +106,15 @@ export function UserProximityWidget() {
           </div>
 
           <p className="text-[11px] text-fg-muted">
-            Koordinat: {userLocation.lat.toFixed(5)},{" "}
-            {userLocation.lon.toFixed(5)}
+            {userPlaceName ? `${userPlaceName} · ` : ""}
+            {userLocation.lat.toFixed(5)}, {userLocation.lon.toFixed(5)}
           </p>
         </div>
       ) : (
         <div className="py-4 text-center">
           <p className="text-sm text-fg-muted">
-            Tekan &ldquo;Cek Lokasi&rdquo; untuk mengetahui jarak Anda dari gunung
-            api terdekat dan tingkat keamanannya.
+            Tekan &ldquo;Cek Lokasi&rdquo; untuk mengetahui jarak Anda dari
+            gunung api terdekat, alamat titik Anda, dan tingkat keamanannya.
           </p>
         </div>
       )}

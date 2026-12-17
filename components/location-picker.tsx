@@ -10,9 +10,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { GlassCard } from "@/components/glass-card";
-import { RegionEntity } from "@/lib/live-api";
-import { useAlert } from "@/lib/alert-context";
-import { addBookmark } from "@/lib/firestore";
+import { useAlert, WatchedPlace } from "@/lib/alert-context";
 
 type NominatimResult = {
   place_id: number;
@@ -30,7 +28,7 @@ function shortName(displayName: string) {
 }
 
 export function LocationPicker() {
-  const { selectedKelurahan, setSelectedKelurahan } = useAlert();
+  const { watchedPlace, setWatchedPlace } = useAlert();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<NominatimResult[]>([]);
@@ -42,7 +40,7 @@ export function LocationPicker() {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  const displayName = selectedKelurahan?.name_local || "Pilih Lokasi";
+  const displayName = watchedPlace?.name || "Pilih Lokasi";
 
   /* tutup panel saat klik di luar */
   useEffect(() => {
@@ -87,14 +85,8 @@ export function LocationPicker() {
     };
   }, [query]);
 
-  const pick = (entity: RegionEntity) => {
-    setSelectedKelurahan(entity);
-    addBookmark({
-      name: entity.name_local,
-      lat: entity.lat,
-      lon: entity.lon,
-      note: entity.parent_name_local || "",
-    }).catch(() => {});
+  const pick = (place: WatchedPlace) => {
+    setWatchedPlace(place);
     setOpen(false);
     setQuery("");
     setResults([]);
@@ -104,12 +96,10 @@ export function LocationPicker() {
     const { name, parent } = shortName(r.display_name);
     pick({
       id: `place-${r.place_id}`,
-      name_local: name,
-      name_en: name,
-      slug: `place-${r.place_id}`,
+      name,
       lat: parseFloat(r.lat),
       lon: parseFloat(r.lon),
-      parent_name_local: parent,
+      parentName: parent,
     });
   };
 
@@ -142,12 +132,10 @@ export function LocationPicker() {
         }
         pick({
           id: `my-location-${Date.now()}`,
-          name_local: name,
-          name_en: name,
-          slug: "my-location",
+          name,
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
-          parent_name_local: parent,
+          parentName: parent,
         });
         setLocating(false);
       },
@@ -266,11 +254,11 @@ export function LocationPicker() {
               )}
           </div>
 
-          {selectedKelurahan && (
+          {watchedPlace && (
             <p className="border-t border-card-border pt-2 text-[10px] text-fg-muted">
-              Sedang dipantau: {selectedKelurahan.name_local} (
-              {selectedKelurahan.lat.toFixed(3)},{" "}
-              {selectedKelurahan.lon.toFixed(3)})
+              Sedang dipantau: {watchedPlace.name} (
+              {watchedPlace.lat.toFixed(3)},{" "}
+              {watchedPlace.lon.toFixed(3)})
             </p>
           )}
         </GlassCard>
