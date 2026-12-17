@@ -80,38 +80,70 @@ export function AlertControls({ className = "" }: { className?: string }) {
         </button>
       </div>
 
-      <p className="mt-3 text-[11px] text-fg-muted">
-        Status siaga dihitung otomatis dari data resmi BMKG dan PVMBG
-        terbaru. Sirene akan berbunyi sendiri saat ada ancaman nyata di
-        sekitar Anda — seperti gunung api berstatus Siaga atau Awas yang
-        jaraknya 3 km atau kurang dari lokasi Anda, atau gempa bumi besar
-        di wilayah tersebut — meskipun suara sedang dimatikan. Gunakan
-        tombol Suara untuk mengatur bunyi, dan Tes Sirene untuk
-        mencobanya
-        {isInDangerZone ? " (sedang ada ancaman di sekitar Anda)" : ""}.
-        <span className="mt-1.5 block">
-          Seluruh data aplikasi ini bersumber resmi dari BMKG dan PVMBG.
-          Saat sirene berbunyi, pantau pengumuman resmi di{" "}
-          <a
-            href="https://magma.esdm.go.id"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-accent underline underline-offset-2"
-          >
-            MAGMA Indonesia
-          </a>{" "}
-          dan{" "}
-          <a
-            href="https://www.bmkg.go.id"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-accent underline underline-offset-2"
-          >
-            BMKG
-          </a>
-          .
-        </span>
-      </p>
+      <div className="mt-3 space-y-2 text-[11px] text-fg-muted">
+        <p>
+          Status kesiapsiagaan diperbarui secara otomatis berdasarkan
+          informasi terbaru dari BMKG dan PVMBG.
+        </p>
+        <p>
+          <strong className="font-semibold text-fg">
+            Sirene akan berbunyi secara otomatis jika terdeteksi adanya
+            ancaman bahaya di sekitar Anda
+          </strong>
+          , seperti aktivitas gunung api dengan status Siaga atau Awas
+          dalam jarak 3 km dari lokasi Anda, atau gempa bumi besar di
+          wilayah tersebut. Sirene tetap dapat berbunyi meskipun Anda
+          sedang mematikan suara aplikasi.
+        </p>
+        <ul className="list-disc space-y-0.5 pl-4">
+          <li>
+            <strong className="font-semibold text-fg">Suara:</strong> Atur
+            untuk mengaktifkan atau mematikan suara notifikasi.
+          </li>
+          <li>
+            <strong className="font-semibold text-fg">Tes Sirene:</strong>{" "}
+            Coba bunyi sirene untuk memastikan fitur berjalan dengan baik.
+          </li>
+        </ul>
+        <p>
+          Informasi dalam aplikasi ini bersumber dari lembaga resmi
+          pemerintah, yaitu BMKG dan PVMBG.
+        </p>
+        <p>
+          <strong className="font-semibold text-fg">
+            Jika sirene berbunyi, jangan panik!
+          </strong>{" "}
+          Tetap tenang, waspada, dan segera periksa informasi serta arahan
+          resmi melalui:
+        </p>
+        <ul className="list-disc space-y-0.5 pl-4">
+          <li>
+            <a
+              href="https://magma.esdm.go.id"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-accent underline underline-offset-2"
+            >
+              MAGMA Indonesia
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.bmkg.go.id"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-accent underline underline-offset-2"
+            >
+              BMKG
+            </a>
+          </li>
+        </ul>
+        {isInDangerZone && (
+          <p className="font-semibold text-red-400">
+            Sedang ada ancaman di sekitar Anda.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
