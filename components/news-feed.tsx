@@ -7,7 +7,6 @@ import {
   RefreshCw,
   Rss,
   Waves,
-  Newspaper,
   type LucideIcon,
 } from "lucide-react";
 import { GlassCard } from "@/components/glass-card";
@@ -59,10 +58,9 @@ const SOURCE_META: Record<
   { label: string; color: string; icon: LucideIcon }
 > = {
   petabencana: { label: "PetaBencana", color: "#22d3ee", icon: Waves },
-  reliefweb: { label: "ReliefWeb", color: "#a78bfa", icon: Newspaper },
 };
 
-const SOURCE_ORDER: SourceKey[] = ["petabencana", "reliefweb"];
+const SOURCE_ORDER: SourceKey[] = ["petabencana"];
 
 function formatTime(iso: string) {
   const d = new Date(iso);
@@ -144,7 +142,7 @@ export function NewsFeed() {
           className="ml-auto flex items-center gap-1.5 rounded-lg bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/20 disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
+          Perbarui
         </button>
       </div>
 

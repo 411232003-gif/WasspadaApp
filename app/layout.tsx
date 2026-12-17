@@ -16,7 +16,7 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "WasspadaApp | Kelurahan Disaster Monitor",
+  title: "WasspadaApp | Pemantau Bencana Kelurahan",
   description:
     "Aplikasi monitoring bencana kelurahan berbasis data BMKG dan PVMBG dengan visualisasi 3D, peta interaktif, dan peringatan waspada.",
   applicationName: "WasspadaApp",

@@ -468,7 +468,7 @@ export default function CesiumGlobe({
 
         if (!cancelled) setReady(true);
       })
-      .catch((e) => setLoadError(e instanceof Error ? e.message : "Error"));
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "Gagal memuat"));
 
     return () => {
       cancelled = true;

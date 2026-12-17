@@ -97,7 +97,7 @@ function BannerBackground() {
             <button
               key={u}
               type="button"
-              aria-label={`Slide ${i + 1}`}
+              aria-label={`Gambar ${i + 1}`}
               onClick={() => setIdx(i)}
               className={`h-1.5 w-1.5 rounded-full border-none p-0 ${
                 u === active ? "bg-white" : "bg-white/40"

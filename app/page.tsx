@@ -12,7 +12,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-fg">Dashboard</h2>
+          <h2 className="text-2xl font-bold text-fg">Dasbor</h2>
           <p className="text-sm text-fg-muted">
             Pantau kondisi bencana di lokasi pilihanmu secara berkala.
           </p>
@@ -44,7 +44,7 @@ export default function DashboardPage() {
           </h3>
           <p className="mt-2 max-w-md text-sm text-fg-muted">
             Lihat sebaran abu vulkanik, perkiraan dampak gempa, zona bahaya,
-            arah angin, dan jalur evakuasi di Monev Map — datanya diperbarui
+            arah angin, dan jalur evakuasi di Peta Monev — datanya diperbarui
             secara berkala.
           </p>
           <Link
@@ -52,7 +52,7 @@ export default function DashboardPage() {
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-accent/10 px-4 py-2 text-sm font-semibold text-accent hover:bg-accent/20"
           >
             <Map className="h-4 w-4" />
-            Buka Monev Map
+            Buka Peta Monev
           </Link>
         </GlassCard>
 

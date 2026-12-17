@@ -1,6 +1,6 @@
 import { cachedJsonResponse } from "@/lib/api-cache";
 
-export type NewsSource = "petabencana" | "reliefweb";
+export type NewsSource = "petabencana";
 
 interface NewsItem {
   id: string;
@@ -71,56 +71,10 @@ async function fetchPetaBencana(): Promise<NewsItem[]> {
   return items.slice(0, 40);
 }
 
-interface ReliefWebDoc {
-  id: string | number;
-  fields?: {
-    title?: string;
-    url?: string;
-    url_alias?: string;
-    date?: { created?: string };
-    source?: { name?: string }[];
-    primary_country?: { name?: string };
-  };
-}
-
-async function fetchReliefWeb(): Promise<NewsItem[]> {
-  const appname = process.env.RELIEFWEB_APPNAME || "wasspada";
-  const res = await fetch(
-    `https://api.reliefweb.int/v2/reports?appname=${encodeURIComponent(
-      appname
-    )}&limit=15&preset=latest&profile=list&query[value]=${encodeURIComponent(
-      "disaster Indonesia"
-    )}`,
-    { next: { revalidate: 300 } }
-  );
-  if (!res.ok) throw new Error(`ReliefWeb ${res.status}`);
-  const data = await res.json();
-  if (data?.error) throw new Error(data.error.message || "ReliefWeb error");
-
-  return (data.data || []).map((r: ReliefWebDoc) => {
-    const f = r.fields || {};
-    return {
-      id: `rw-${r.id}`,
-      source: "reliefweb" as const,
-      title: String(f.title || "ReliefWeb Report"),
-      text: f.source?.length
-        ? `Sumber: ${f.source.map((s) => s.name).join(", ")}`
-        : "",
-      url: f.url_alias || f.url || "https://reliefweb.int",
-      author: f.source?.[0]?.name,
-      createdAt: f.date?.created || new Date().toISOString(),
-      meta: f.primary_country?.name || undefined,
-    };
-  });
-}
-
 export async function GET(request: Request) {
-  const settled = await Promise.allSettled([
-    fetchPetaBencana(),
-    fetchReliefWeb(),
-  ]);
+  const settled = await Promise.allSettled([fetchPetaBencana()]);
 
-  const names: NewsSource[] = ["petabencana", "reliefweb"];
+  const names: NewsSource[] = ["petabencana"];
   const sources: Record<NewsSource, SourceStatus> = {} as Record<
     NewsSource,
     SourceStatus

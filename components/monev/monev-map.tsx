@@ -368,7 +368,7 @@ export default function MonevMap() {
           <div className="mb-4 flex items-center justify-between gap-2 border-b border-card-border pb-2">
             <div className="flex items-center gap-2">
               <Satellite className="h-4 w-4 text-accent" />
-              <h3 className="text-sm font-semibold text-fg">Monev Map</h3>
+              <h3 className="text-sm font-semibold text-fg">Peta Monev</h3>
             </div>
             <button
               onClick={() => setPanelOpen(false)}
@@ -519,7 +519,7 @@ export default function MonevMap() {
                     : "text-fg hover:bg-white/5"
                     }`}
                 >
-                  {dir === "AUTO" ? "Auto" : dir}
+                  {dir === "AUTO" ? "Otomatis" : dir}
                 </button>
               ))}
             </div>

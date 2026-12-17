@@ -27,13 +27,13 @@ const NAV_OK = new Set([
   "/3d-hazard",
 ]);
 const NAV_LABEL: Record<string, string> = {
-  "/": "Dashboard",
-  "/live-map": "Monev Map",
+  "/": "Dasbor",
+  "/live-map": "Peta Monev",
   "/alert-center": "Pusat Peringatan",
   "/news": "Berita Bencana",
-  "/chat": "Chat Publik",
-  "/profil": "Profil",
-  "/3d-hazard": "3D Hazard",
+  "/chat": "Obrolan Publik",
+  "/profil": "Profil Saya",
+  "/3d-hazard": "Peta Monev",
 };
 
 interface NavAction {

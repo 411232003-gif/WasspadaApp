@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Monev Map | WasspadaApp",
+  title: "Peta Monev | WasspadaApp",
 };
 
 export default function ThreeDHazardPage() {

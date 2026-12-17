@@ -3,7 +3,7 @@ import { AuthCard } from "@/components/auth/auth-card";
 import "./login.css";
 
 export const metadata: Metadata = {
-  title: "Login | WasspadaApp",
+  title: "Masuk | WasspadaApp",
   description: "Masuk atau daftar akun WasspadaApp.",
 };
 

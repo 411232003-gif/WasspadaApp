@@ -11,7 +11,7 @@ export default function ProfilPage() {
     <div className="mx-auto max-w-2xl py-4">
       <h1 className="mb-1 text-2xl font-bold text-fg">Profil Saya</h1>
       <p className="mb-6 text-sm text-fg-muted">
-        Data ini tampil sebagai identitas kamu di Chat Publik.
+        Data ini tampil sebagai identitas kamu di Obrolan Publik.
       </p>
       <ProfileForm />
     </div>

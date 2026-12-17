@@ -72,7 +72,7 @@ export function LocationPicker() {
           `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=id&q=${encodeURIComponent(q)}`,
           { signal: ctrl.signal }
         );
-        if (!res.ok) throw new Error("search failed");
+        if (!res.ok) throw new Error("Pencarian gagal");
         setResults(await res.json());
       } catch (e) {
         if ((e as Error).name !== "AbortError") {

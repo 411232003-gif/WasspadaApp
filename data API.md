@@ -13,7 +13,7 @@ Dokumentasi seluruh API yang dipakai aplikasi.
 |---|---|
 | `/api/bmkg` | Gempa terkini & gempa dirasakan |
 | `/api/fires` | Titik api: PetaBencana + NASA FIRMS + NASA EONET + verifikasi silang |
-| `/api/news` | Berita: PetaBencana + ReliefWeb (GDACS & Bluesky dihapus — global/tidak terverifikasi) |
+| `/api/news` | Berita: PetaBencana (GDACS, Bluesky & ReliefWeb dihapus — global/tidak fokus Indonesia) |
 | `/api/pvmbg` | Status aktivitas gunung api (MAGMA) |
 | `/api/volcanoes` | Daftar gunung api + koordinat |
 | `/api/wind` | Angin & cuaca |
@@ -95,13 +95,6 @@ const NOMINATIM_REVERSE =
 const WILAYAH = "https://api.openadmindata.org/api/v1/id";
 ```
 
-10. ReliefWeb (PBB/OCHA) — Berita Kemanusiaan
-
-```ts
-const RELIEFWEB = "https://api.reliefweb.int/v2/reports";
-// Situs: https://reliefweb.int
-```
-
 13. Tile Basemap Peta (Esri)
 
 ```ts
@@ -130,8 +123,8 @@ const TILES = {
 
 #Ringkasan
 
-- **10 API eksternal gratis tanpa kunci** (kode di atas).
+- **9 API eksternal gratis tanpa kunci** (kode di atas).
 - **5 layanan berkunci** (Firebase, Supabase, FIRMS, reCAPTCHA, Gemini).
 - **9 route internal** sebagai proxy/penggabung.
-- Total: **~15 sumber data** — semuanya gratis/free tier.
-- Dihapus: GDACS (global, tidak sinkron fokus Indonesia), Bluesky (tidak terverifikasi, tumpang-tindih PetaBencana), tile OSM (belum dipakai).
+- Total: **~14 sumber data** — semuanya gratis/free tier.
+- Dihapus: GDACS (global, tidak sinkron fokus Indonesia), Bluesky (tidak terverifikasi, tumpang-tindih PetaBencana), ReliefWeb (laporan PBB — terlalu umum, tidak fokus kejadian lokal), tile OSM (belum dipakai).

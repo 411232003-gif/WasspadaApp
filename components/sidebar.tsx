@@ -20,11 +20,11 @@ import {
 import { logout, useAuthUser } from "@/lib/auth";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/live-map", label: "Monev Map", icon: Map },
+  { href: "/", label: "Dasbor", icon: LayoutDashboard },
+  { href: "/live-map", label: "Peta Monev", icon: Map },
   { href: "/alert-center", label: "Pusat Peringatan", icon: TriangleAlert },
   { href: "/news", label: "Berita Bencana", icon: Newspaper },
-  { href: "/chat", label: "Chat Publik", icon: MessageCircle },
+  { href: "/chat", label: "Obrolan Publik", icon: MessageCircle },
   { href: "/profil", label: "Profil Saya", icon: UserCircle2 },
 ];
 

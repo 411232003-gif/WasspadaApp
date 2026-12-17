@@ -78,7 +78,7 @@ export function AuthCard() {
       return;
     }
     if (loginPass.length < 6) {
-      setError("Password minimal 6 karakter.");
+      setError("Kata sandi minimal 6 karakter.");
       return;
     }
     setBusy(true);
@@ -89,7 +89,7 @@ export function AuthCard() {
       await loginWithEmail(loginEmail, loginPass, remember);
       router.replace("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login gagal.");
+      setError(err instanceof Error ? err.message : "Gagal masuk.");
       resetCaptchas();
     } finally {
       setBusy(false);
@@ -108,7 +108,7 @@ export function AuthCard() {
       return;
     }
     if (regPass.length < 6) {
-      setError("Password minimal 6 karakter.");
+      setError("Kata sandi minimal 6 karakter.");
       return;
     }
     setBusy(true);
@@ -152,7 +152,7 @@ export function AuthCard() {
           {/* FRONT — LOGIN */}
           <div className="glass-circle front">
             <form className="login-form" onSubmit={handleLogin}>
-              <h1>Login</h1>
+              <h1>Masuk</h1>
               <div className="subtitle">Masuk ke akun WasspadaApp</div>
 
               {error && !flipped && <div className="form-msg error">{error}</div>}
@@ -175,7 +175,7 @@ export function AuthCard() {
                 <Lock className="in-icon" />
                 <input
                   type="password"
-                  placeholder="Password"
+                  placeholder="Kata sandi"
                   autoComplete="current-password"
                   value={loginPass}
                   onChange={(e) => setLoginPass(e.target.value)}
@@ -254,7 +254,7 @@ export function AuthCard() {
                 <Lock className="in-icon" />
                 <input
                   type="password"
-                  placeholder="Password (min. 6 karakter)"
+                  placeholder="Kata sandi (min. 6 karakter)"
                   autoComplete="new-password"
                   value={regPass}
                   onChange={(e) => setRegPass(e.target.value)}
@@ -272,7 +272,7 @@ export function AuthCard() {
               <div className="signup-text">
                 Sudah punya akun?{" "}
                 <button type="button" onClick={() => flipTo(false)}>
-                  Login
+                  Masuk
                 </button>
               </div>
             </form>

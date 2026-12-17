@@ -134,7 +134,7 @@ export function DashboardStatCards() {
                 : "Belum ada gempa terdekat"}
             </p>
             <p className="mt-1 text-[10px] text-fg-muted">
-              {dataUpdatedAt ? `Update ${formatTime(dataUpdatedAt)}` : ""}
+              {dataUpdatedAt ? `Diperbarui ${formatTime(dataUpdatedAt)}` : ""}
             </p>
           </div>
           <div className="rounded-xl bg-accent/10 p-3 glow-ring">

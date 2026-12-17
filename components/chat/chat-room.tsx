@@ -62,7 +62,7 @@ export function ChatImage({ src }: { src: string }) {
     >
       <Image
         src={src}
-        alt="Foto dari chat"
+        alt="Foto dari obrolan"
         width={960}
         height={720}
         sizes="(max-width: 640px) 100vw, 640px"
@@ -452,7 +452,7 @@ export function ChatRoom({
                 type="button"
                 onClick={() => saveEdit(msg)}
                 disabled={!editText.trim() || editSaving}
-                aria-label="Simpan edit"
+                aria-label="Simpan perubahan"
                 className="rounded-lg bg-accent/15 p-1.5 text-accent hover:bg-accent/25 disabled:opacity-50"
               >
                 {editSaving ? (
@@ -464,7 +464,7 @@ export function ChatRoom({
               <button
                 type="button"
                 onClick={() => setEditingId(null)}
-                aria-label="Batal edit"
+                aria-label="Batal ubah"
                 className="rounded-lg bg-white/5 p-1.5 text-fg-muted hover:text-fg"
               >
                 <X className="h-3.5 w-3.5" />
@@ -526,8 +526,8 @@ export function ChatRoom({
                     setEditingId(msg.id);
                     setEditText(msg.text);
                   }}
-                  aria-label="Edit pesan"
-                  title="Edit pesan"
+                  aria-label="Ubah pesan"
+                  title="Ubah pesan"
                   className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-fg-muted transition-colors hover:text-accent"
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -579,7 +579,7 @@ export function ChatRoom({
             <button
               type="button"
               onClick={onBack}
-              aria-label="Kembali ke daftar chat"
+              aria-label="Kembali ke daftar obrolan"
               className="-ml-1 rounded-lg p-1.5 text-fg-muted hover:text-fg md:hidden"
             >
               <ChevronLeft className="h-5 w-5" />

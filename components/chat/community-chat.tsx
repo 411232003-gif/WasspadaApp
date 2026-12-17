@@ -355,7 +355,7 @@ export function CommunityChat() {
         </span>
         <div>
           <h3 className="text-base font-bold text-fg">
-            Chat Publik & Grup Khusus Anggota
+            Obrolan Publik & Grup Khusus Anggota
           </h3>
           <p className="mt-1.5 max-w-sm text-sm text-fg-muted">
             Masuk atau daftar akun terlebih dahulu untuk membaca, mengirim
@@ -424,7 +424,7 @@ export function CommunityChat() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-fg">
-                    Chat Publik
+                    Obrolan Publik
                   </span>
                   <span className="block truncate text-[11px] text-fg-muted">
                     Semua warga WasspadaApp
@@ -496,7 +496,7 @@ export function CommunityChat() {
               messages={allPublicMessages}
               hasMore={publicMeta.hasMore}
               onLoadOlder={loadOlderPublic}
-              title="Chat Publik"
+              title="Obrolan Publik"
               subtitle="Semua pengguna WasspadaApp"
               badge={
                 <span className="inline-flex shrink-0 items-center rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-bold text-accent">
@@ -563,7 +563,7 @@ export function CommunityChat() {
                   Pilih percakapan
                 </h3>
                 <p className="mt-1 max-w-xs text-sm text-fg-muted">
-                  Buka Chat Publik atau salah satu grup di sebelah kiri untuk
+                  Buka Obrolan Publik atau salah satu grup di sebelah kiri untuk
                   mulai berdiskusi.
                 </p>
               </div>

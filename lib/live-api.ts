@@ -121,7 +121,7 @@ export async function fetchWilayah(
 
 export interface NewsItem {
   id: string;
-  source: "petabencana" | "reliefweb";
+  source: "petabencana";
   title: string;
   text: string;
   url: string;

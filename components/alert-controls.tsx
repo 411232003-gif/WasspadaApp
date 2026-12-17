@@ -33,7 +33,7 @@ export function AlertControls({ className = "" }: { className?: string }) {
           ) : (
             <VolumeX className="h-3.5 w-3.5" />
           )}
-          {audioEnabled ? "Suara ON" : "Suara OFF"}
+          {audioEnabled ? "Suara Aktif" : "Suara Mati"}
         </button>
       </div>
 

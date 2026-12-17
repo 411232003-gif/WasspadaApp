@@ -175,15 +175,15 @@ select:focus {
 /* ===== Glass sidebar (rail + expanding panel) ===== */
 .gs-wrap {
   z-index: 30;
-  --gs-text: rgba(255, 255, 255, 0.78);
+  --gs-text: rgba(255, 255, 255, 0.95);
   --gs-text-strong: #ffffff;
-  --gs-text-dim: rgba(255, 255, 255, 0.5);
+  --gs-text-dim: rgba(255, 255, 255, 0.75);
 }
 
 html[data-theme="light"] .gs-wrap {
-  --gs-text: rgba(15, 23, 42, 0.75);
+  --gs-text: rgba(15, 23, 42, 0.95);
   --gs-text-strong: #0f172a;
-  --gs-text-dim: rgba(15, 23, 42, 0.5);
+  --gs-text-dim: rgba(15, 23, 42, 0.7);
 }
 
 .gs-rail,
@@ -1376,9 +1376,9 @@ html[data-theme="light"] .mnav-side-btn {
 
 .mnav-side-label {
   font-size: 9px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.3px;
-  color: var(--fg-muted);
+  color: var(--fg);
 }
 
 .mnav-side {

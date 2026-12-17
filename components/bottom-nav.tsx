@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 
 const FEATURE_ITEMS = [
-  { href: "/live-map", label: "Monev", icon: Map },
-  { href: "/alert-center", label: "Alerts", icon: TriangleAlert },
-  { href: "/news", label: "Berita", icon: Newspaper },
-  { href: "/chat", label: "Chat", icon: MessageCircle },
+  { href: "/live-map", label: "Peta Monev", icon: Map },
+  { href: "/alert-center", label: "Pusat Peringatan", icon: TriangleAlert },
+  { href: "/news", label: "Berita Bencana", icon: Newspaper },
+  { href: "/chat", label: "Obrolan Publik", icon: MessageCircle },
 ];
 
 /* sudut penyebaran ikon pada busur atas dial */
@@ -52,22 +52,22 @@ export function BottomNav() {
             <Link
               href="/"
               className={`mnav-side${pathname === "/" ? " current" : ""}`}
-              aria-label="Dashboard"
+              aria-label="Dasbor"
             >
               <span className="mnav-side-btn">
                 <LayoutDashboard className="h-5 w-5" />
               </span>
-              <span className="mnav-side-label">Dashboard</span>
+              <span className="mnav-side-label">Dasbor</span>
             </Link>
             <Link
               href="/profil"
               className={`mnav-side${pathname === "/profil" ? " current" : ""}`}
-              aria-label="Profil"
+              aria-label="Profil Saya"
             >
               <span className="mnav-side-btn">
                 <UserCircle2 className="h-5 w-5" />
               </span>
-              <span className="mnav-side-label">Profil</span>
+              <span className="mnav-side-label">Profil Saya</span>
             </Link>
           </div>
         </div>

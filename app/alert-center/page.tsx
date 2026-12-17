@@ -4,7 +4,7 @@ import { AlertFeed } from "@/components/alert-feed";
 import { Bell } from "lucide-react";
 
 export const metadata = {
-  title: "Alert Center | WasspadaApp",
+  title: "Pusat Peringatan | WasspadaApp",
 };
 
 export default function AlertCenterPage() {
@@ -12,7 +12,7 @@ export default function AlertCenterPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-fg">Alert Center</h2>
+          <h2 className="text-2xl font-bold text-fg">Pusat Peringatan</h2>
           <p className="text-sm text-fg-muted">
             Riwayat dan status peringatan bencana untuk pengguna.
           </p>
