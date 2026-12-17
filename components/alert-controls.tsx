@@ -81,14 +81,17 @@ export function AlertControls({ className = "" }: { className?: string }) {
       </div>
 
       <p className="mt-3 text-[11px] text-fg-muted">
-        Status dihitung otomatis dari data resmi BMKG/PVMBG terbaru. Bahaya
-        nyata (status Awas atau lokasi Anda/pantauan ≤3 km dari ancaman
-        Siaga/Awas) memicu sirene otomatis — walau suara dimatikan. Tombol
-        Suara Mati menghentikan bunyi yang sedang berjalan
-        {isInDangerZone ? " (bahaya aktif sekarang)" : ""}.
+        Status siaga dihitung otomatis dari data resmi BMKG dan PVMBG
+        terbaru. Sirene akan berbunyi sendiri saat ada ancaman nyata di
+        sekitar Anda — seperti gunung api berstatus Siaga atau Awas yang
+        jaraknya 3 km atau kurang dari lokasi Anda, atau gempa bumi besar
+        di wilayah tersebut — meskipun suara sedang dimatikan. Gunakan
+        tombol Suara untuk mengatur bunyi, dan Tes Sirene untuk
+        mencobanya
+        {isInDangerZone ? " (sedang ada ancaman di sekitar Anda)" : ""}.
         <span className="mt-1.5 block">
-          Sirene dihitung akurat dari data resmi BMKG/PVMBG dan lokasi
-          Anda saat ini. Jika berbunyi, ikuti pengumuman resmi di{" "}
+          Seluruh data aplikasi ini bersumber resmi dari BMKG dan PVMBG.
+          Saat sirene berbunyi, pantau pengumuman resmi di{" "}
           <a
             href="https://magma.esdm.go.id"
             target="_blank"

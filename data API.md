@@ -17,7 +17,7 @@ Dokumentasi seluruh API yang dipakai aplikasi.
 | `/api/pvmbg` | Status aktivitas gunung api (MAGMA) |
 | `/api/volcanoes` | Daftar gunung api + koordinat |
 | `/api/wind` | Angin & cuaca |
-| `/api/wilayah` | Data kelurahan/desa Indonesia |
+| `/api/chat-cleanup` | Cron harian: hapus foto chat >5 hari (Supabase service key) |
 | `/api/verify-captcha` | Verifikasi reCAPTCHA |
 | `/api/pompom` | Chat asisten AI PomPom (proxy ke Gemini; key tidak keluar ke client) |
 
@@ -119,6 +119,6 @@ const TILES = {
 
 - **8 API eksternal gratis tanpa kunci** (kode di atas).
 - **5 layanan berkunci** (Firebase, Supabase, FIRMS, reCAPTCHA, Gemini).
-- **8 route internal** sebagai proxy/penggabung.
+- **9 route internal** sebagai proxy/penggabung.
 - Total: **~13 sumber data** — semuanya gratis/free tier.
 - Dihapus: GDACS (global, tidak sinkron fokus Indonesia), Bluesky (tidak terverifikasi, tumpang-tindih PetaBencana), ReliefWeb (laporan PBB — terlalu umum), OpenAdminData (konsep kelurahan dihapus — lokasi bebas via Nominatim), tile OSM (belum dipakai).

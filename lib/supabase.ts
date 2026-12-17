@@ -87,7 +87,12 @@ async function resizeImage(file: File): Promise<Blob> {
   return file.type === "image/jpeg" && file.size <= blob.size ? file : blob;
 }
 
-export async function uploadChatImage(file: File): Promise<string> {
+/* folder memisahkan umur file: "chat" dihapus otomatis 5 hari oleh
+   /api/chat-cleanup (cron), "profiles" disimpan permanen. */
+export async function uploadChatImage(
+  file: File,
+  folder: "chat" | "profiles" = "chat"
+): Promise<string> {
   requireConfig();
   if (!file.type.startsWith("image/")) {
     throw new Error("File harus berupa gambar.");
@@ -107,7 +112,7 @@ export async function uploadChatImage(file: File): Promise<string> {
   const baseName = file.name.replace(/\.[^.]+$/, "");
   const safeName = baseName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-50);
   const ext = "jpg";
-  const path = `${Date.now()}-${Math.random()
+  const path = `${folder}/${Date.now()}-${Math.random()
     .toString(36)
     .slice(2, 8)}-${safeName}.${ext}`;
 
@@ -129,42 +134,4 @@ export async function uploadChatImage(file: File): Promise<string> {
   }
 
   return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${path}`;
-}
-
-export async function cleanupExpiredChatImages(): Promise<void> {
-  if (!isSupabaseConfigured()) return;
-
-  const listRes = await fetch(
-    `${SUPABASE_URL}/storage/v1/object/list/${SUPABASE_BUCKET}`,
-    {
-      method: "POST",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        prefix: "",
-        limit: 1000,
-        offset: 0,
-        sortBy: { column: "created_at", order: "asc" },
-      }),
-    }
-  );
-  if (!listRes.ok) return;
-
-  const items: { name?: string }[] = await listRes.json().catch(() => []);
-  const cutoff = Date.now() - CHAT_IMAGE_TTL_MS;
-  const expired = items
-    .map((i) => i.name)
-    .filter((name): name is string => {
-      if (!name) return false;
-      const match = /^(\d+)-/.exec(name);
-      return match ? Number(match[1]) < cutoff : false;
-    });
-
-  await Promise.all(
-    expired.map((name) =>
-      fetch(
-        `${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${name}`,
-        { method: "DELETE", headers: authHeaders() }
-      ).catch(() => {})
-    )
-  );
 }

@@ -85,7 +85,7 @@ export function ProfileForm() {
           setError("Penyimpanan foto sedang tidak aktif — foto tidak tersimpan.");
           return;
         }
-        photoUrl = await uploadChatImage(photo);
+        photoUrl = await uploadChatImage(photo, "profiles");
         setExistingPhoto(photoUrl);
         setPhoto(null);
       }

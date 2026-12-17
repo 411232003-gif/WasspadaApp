@@ -49,7 +49,6 @@ import {
   GroupMemberCandidate,
 } from "@/lib/firestore";
 import {
-  cleanupExpiredChatImages,
   isSupabaseConfigured,
   uploadChatImage,
 } from "@/lib/supabase";
@@ -125,7 +124,6 @@ export function CommunityChat() {
 
   useEffect(() => {
     if (!account) return;
-    cleanupExpiredChatImages().catch(() => {});
     const unsubs = [
       subscribeChatMessages((msgs, meta) => {
         setMessages(msgs);
