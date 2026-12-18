@@ -10,5 +10,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Preferensi pengguna
 
-- JANGAN pernah menjalankan dev server atau membuka preview website sendiri (`npm run dev`, `npm start`, `browser_preview`, dsb.). Pengguna menjalankannya manual — cukup beri tahu "cek dengan `npm run dev`" setelah perubahan selesai. Verifikasi cukup lewat `npx tsc --noEmit`, `npm run lint`, dan `npm run build`.
+- JANGAN pernah menjalankan dev server atau membuka preview website sendiri (`npm run dev`, `npm start`, `browser_preview`, dsb.). Pengguna menjalankannya manual — cukup beri tahu "cek dengan `npm run dev`" setelah perubahan selesai. Verifikasi cukup lewat `npx tsc --noEmit`, `npm run lint`, `npm run test`, dan `npm run build`.
+
+# Struktur proyek
+
+- Layout `src/`: semua kode aplikasi di `src/app`, `src/components`, `src/lib`. Alias `@/*` → `./src/*`.
+- Logika zona/keputusan sirene (fungsi murni) di `src/lib/zones.ts`; audio sirene di `src/lib/siren.ts`; context global di `src/lib/alert-context.tsx`.
+- Unit test: Vitest — `npm run test`. Test baru taruh di `src/**/*.test.ts` (mis. `src/lib/zones.test.ts`).
+- Dokumentasi fitur lengkap: `DOKUMENTASI-FITUR.txt`; daftar sumber data: `data API.md`.
 

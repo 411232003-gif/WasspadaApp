@@ -2,13 +2,13 @@
 
 import { useSyncExternalStore } from "react";
 import { Volume2, VolumeX, Siren, Square, Radio } from "lucide-react";
+import { useAlert } from "@/lib/alert-context";
 import {
-  useAlert,
   playEmergencySiren,
   stopEmergencySiren,
   isSirenPlaying,
   subscribeSiren,
-} from "@/lib/alert-context";
+} from "@/lib/siren";
 
 const sirenIdle = () => false;
 

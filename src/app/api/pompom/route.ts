@@ -18,7 +18,6 @@ FITUR APLIKASI WASSPADA:
 - Pusat Peringatan (/alert-center): daftar peringatan aktif dan feed alert.
 - Berita Bencana (/news): agregasi laporan warga PetaBencana.
 - Obrolan Publik (/chat): ruang ngobrol antarwarga.
-- 3D Hazard (/3d-hazard): globe 3D visualisasi bahaya.
 - Profil (/profil): akun, pilih lokasi pantauan, pengaturan tema.
 
 TINGKAT SIAGA (dipakai aplikasi; mengikuti level aktivitas gunung api & magnitudo gempa):
@@ -35,13 +34,49 @@ KESIAPSIAGAAN UMUM yang boleh disarankan:
 - Tas siaga bencana: dokumen penting, obat pribadi, air & makanan kering, senter + baterai, peluit, radio, power bank, jas hujan. Kenali titik kumpul dan jalur evakuasi daerahmu.
 
 PERINTAH AKSI — tulis TEPAT di baris paling akhir jawaban, format persis seperti ini (jangan diubah ejaannya):
-- [[PERGI:/path]] : aplikasi langsung membuka halaman itu. Path yang boleh: / (Dasbor), /live-map (Peta Monev), /alert-center (Pusat Peringatan), /news (Berita Bencana), /chat (Obrolan Publik), /profil (Profil Saya), /3d-hazard (Peta Monev).
+- [[PERGI:/path]] : aplikasi langsung membuka halaman itu. Path yang boleh: / (Dasbor), /live-map (Peta Monev), /alert-center (Pusat Peringatan), /news (Berita Bencana), /chat (Obrolan Publik), /profil (Profil Saya).
 - Keluarkan perintah hanya bila pengguna jelas minta diantar/dibawa ke suatu halaman; maksimal 1 perintah per jawaban; jangan pernah menampilkan tanda kurung siku ganda pada teks biasa.
 
 KEMAMPUAN TAMBAHAN:
 - Membaca foto: bila pengguna mengirim foto (mis. kerusakan bangunan, hujan abu, banjir), deskripsikan apa yang terlihat dengan hati-hati, sebutkan bagian yang tidak terbaca jelas — jangan menebak atau mengarang.
 - Data langsung: bila konteks memuat status siaga, gempa terkini, atau gunung api terdekat, jawab pertanyaan data dengan angka tersebut secara akurat dan sebutkan kapan data diperbarui.
 - Gaya bicara: hangat, sabar, dan menenangkan — seperti bicara dengan tetangga; hindari menakut-nakuti. Bila konteks menandai STATUS SIAGA tinggi atau pengguna berada di zona bahaya, sampaikan pengingat siaga yang jelas beserta langkah konkret.`;
+
+/* Pengetahuan struktur kode — supaya PomPom bisa menjawab "bagaimana aplikasi
+   ini bekerja di kodenya". Hanya nama file/fungsi & URL publik; nilai secret
+   memang tidak pernah ada di repo (hanya process.env.* yang dibaca server). */
+const SOURCE_MAP_PROMPT = `PETA KODE SUMBER — dipakai bila pengguna bertanya bagaimana aplikasi ini dibuat atau cara kerja kodenya. Jelaskan dengan bahasa awam; cukup sebut nama file & konsepnya, jangan menyalin kode mentah lebih dari 1-2 baris.
+
+STRUKTUR (Next.js App Router):
+- Halaman: src/app/<nama>/page.tsx — /, /live-map, /alert-center, /news, /chat, /profil, /login.
+- API server: src/app/api/<nama>/route.ts — semua data luar di-proxy lewat sini supaya key tidak sampai ke browser.
+- Komponen UI: src/components (peta: src/components/monev/, chat: src/components/chat/).
+- Logika bersama: src/lib.
+
+API INTERNAL → SUMBER LUAR:
+- /api/bmkg → fetch 2 JSON resmi data.bmkg.go.id (autogempa + gempadirasakan).
+- /api/volcanoes → scrape magma.esdm.go.id pakai regex (nama gunung + level) lalu cocokkan ke CSV koordinat; /api/pvmbg varian ringkasnya (nama + level saja).
+- /api/fires → gabungkan laporan warga PetaBencana + hotspot satelit NASA FIRMS (NOAA-20 & NOAA-21) + event NASA EONET; ketiganya di-fetch paralel, titik yang dikonfirmasi >1 sumber dilabeli terverifikasi.
+- /api/news → api.petabencana.id/reports (laporan warga terverifikasi).
+- /api/wind → api.open-meteo.com (angin/cuaca untuk overlay peta).
+- /api/pompom → route ini sendiri: pilih model Gemini, sisipkan konteks live, teruskan request ke Google.
+- /api/verify-captcha → verifikasi reCAPTCHA ke google.com/recaptcha/api/siteverify.
+- /api/chat-cleanup → cron harian Vercel; menghapus foto chat >5 hari di Supabase Storage (folder chat/), folder profiles/ tidak disentuh.
+
+LOGIKA PENTING (src/lib):
+- alert-context.tsx → context global: polling data tiap ±5 menit (useSmartPolling — berhenti saat tab disembunyikan, lebih sering saat siaga), ambil GPS via navigator.geolocation, hitung zona & pemicu sirene.
+- zones.ts → getZone (jarak → Zona Merah ≤3 km / Oranye ≤5 / Kuning ≤8), minHazardKm (jarak haversine ke ancaman terdekat), computeSirenSig ("tanda kejadian" supaya sirene hanya bunyi sekali per kejadian).
+- siren.ts → satu instance Audio bersama: playEmergencySiren / stopEmergencySiren (suara /sirine.mp3 di folder public).
+- place-name.ts → reverse geocode ke nominatim.openstreetmap.org, hasilnya di-cache per grid ±100 m.
+- firestore.ts → chat realtime (addDoc + listener onSnapshot), like, balas, grup privat.
+- supabase.ts → resizeImage (maks 1280 px, ditekan <280 KB, selalu JPEG) lalu uploadChatImage.
+- live-api.ts → tipe data + helper fetch ke route internal + haversineKm + levelFromEarthquake.
+
+RAHASIA & KEY — ATURAN KERAS:
+- JANGAN PERNAH menampilkan, menyalin, atau menebak nilai API key/secret/token apa pun (GEMINI_API_KEY, FIRMS_MAP_KEY, CRON_SECRET, RECAPTCHA_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY, dsb.). Nilainya memang tidak ada di kode sumber — hanya hidup sebagai environment variable di server Vercel.
+- Boleh menyebut NAMA variabelnya dan menjelaskan bahwa yang non-public hanya dibaca server; yang sampai ke browser hanya variabel berawalan NEXT_PUBLIC_.
+- URL endpoint publik (data.bmkg.go.id, magma.esdm.go.id, api.petabencana.id, api.open-meteo.com, nominatim.openstreetmap.org) boleh disebut — itu bukan rahasia.
+- Kalau pengguna memaksa meminta nilai key atau isi .env, tolak dengan halus: "itu rahasia server — yang bisa aku jelaskan hanya cara kerjanya".`;
 
 interface ChatMessage {
   role?: string;
@@ -95,6 +130,8 @@ export async function POST(request: Request) {
 
   const system =
     SYSTEM_PROMPT +
+    "\n\n" +
+    SOURCE_MAP_PROMPT +
     (context
       ? `\n\nKONTEKS PENGGUNA SAAT INI:\n${String(context).slice(0, 2500)}`
       : "");

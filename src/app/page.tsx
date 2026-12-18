@@ -2,7 +2,6 @@ import Link from "next/link";
 import { GlassCard } from "@/components/glass-card";
 import { AlertStatusBar } from "@/components/alert-status-bar";
 import { AlertControls } from "@/components/alert-controls";
-import { UserProximityWidget } from "@/components/user-proximity-widget";
 import { LiveDataPanel } from "@/components/live-data-panel";
 import { DashboardStatCards, AshWindCard } from "@/components/live-dashboard";
 import { Map } from "lucide-react";
@@ -31,10 +30,7 @@ export default function DashboardPage() {
         <DashboardStatCards />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <AlertControls className="lg:col-span-2" />
-        <UserProximityWidget />
-      </div>
+      <AlertControls />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <GlassCard className="lg:col-span-2 p-5 min-h-[260px] flex flex-col justify-center items-center text-center">

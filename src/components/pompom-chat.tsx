@@ -24,7 +24,6 @@ const NAV_OK = new Set([
   "/news",
   "/chat",
   "/profil",
-  "/3d-hazard",
 ]);
 const NAV_LABEL: Record<string, string> = {
   "/": "Dasbor",
@@ -33,7 +32,6 @@ const NAV_LABEL: Record<string, string> = {
   "/news": "Berita Bencana",
   "/chat": "Obrolan Publik",
   "/profil": "Profil Saya",
-  "/3d-hazard": "Peta Monev",
 };
 
 interface NavAction {

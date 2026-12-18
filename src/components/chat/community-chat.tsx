@@ -265,46 +265,46 @@ export function CommunityChat() {
   );
 
   /* ===== handler chat publik ===== */
-  const sendPublic = async (text: string, image: File | null) => {
-    const imageUrl = image ? await uploadChatImage(image) : undefined;
-    await sendChatMessage(text, name.trim() || "Anonim", {
-      imageUrl,
-      photoUrl: account?.photoURL ?? undefined,
-    });
-  };
+    const sendPublic = async (text: string, image: File | null) => {
+      const imageUrl = image ? await uploadChatImage(image) : undefined;
+      await sendChatMessage(text, name.trim() || "Anonim", {
+        imageUrl,
+        photoUrl: account?.photoURL ?? undefined,
+      });
+    };
 
-  const replyPublic = async (
-    parent: ChatMessageDoc,
-    text: string,
-    image: File | null
-  ) => {
-    const imageUrl = image ? await uploadChatImage(image) : undefined;
-    await sendChatMessage(text, name.trim() || "Anonim", {
-      imageUrl,
-      photoUrl: account?.photoURL ?? undefined,
-      parentId: parent.id,
-      parentName: parent.name,
-      parentText: parent.text.slice(0, 80),
-    });
-  };
+    const replyPublic = async (
+      parent: ChatMessageDoc,
+      text: string,
+      image: File | null
+    ) => {
+      const imageUrl = image ? await uploadChatImage(image) : undefined;
+      await sendChatMessage(text, name.trim() || "Anonim", {
+        imageUrl,
+        photoUrl: account?.photoURL ?? undefined,
+        parentId: parent.id,
+        parentName: parent.name,
+        parentText: parent.text.slice(0, 80),
+      });
+    };
 
-  /* ===== handler grup ===== */
-  const sendGroup = async (text: string, image: File | null) => {
-    if (!activeGroup) return;
-    const imageUrl = image ? await uploadChatImage(image) : undefined;
-    await sendGroupMessage(activeGroup.id, text, name.trim() || "Anonim", {
-      imageUrl,
-      photoUrl: account?.photoURL ?? undefined,
-    });
-  };
+    /* ===== handler grup ===== */
+    const sendGroup = async (text: string, image: File | null) => {
+      if (!activeGroup) return;
+      const imageUrl = image ? await uploadChatImage(image) : undefined;
+      await sendGroupMessage(activeGroup.id, text, name.trim() || "Anonim", {
+        imageUrl,
+        photoUrl: account?.photoURL ?? undefined,
+      });
+    };
 
-  const replyGroup = async (
-    parent: ChatMessageDoc,
-    text: string,
-    image: File | null
-  ) => {
-    if (!activeGroup) return;
-    const imageUrl = image ? await uploadChatImage(image) : undefined;
+    const replyGroup = async (
+      parent: ChatMessageDoc,
+      text: string,
+      image: File | null
+    ) => {
+      if (!activeGroup) return;
+      const imageUrl = image ? await uploadChatImage(image) : undefined;
     await sendGroupMessage(activeGroup.id, text, name.trim() || "Anonim", {
       imageUrl,
       photoUrl: account?.photoURL ?? undefined,

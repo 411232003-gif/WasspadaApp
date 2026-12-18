@@ -20,6 +20,16 @@ import {
 } from "./live-api";
 import { reverseGeocode } from "./place-name";
 import { useSmartPolling } from "./use-smart-polling";
+import {
+  getZone,
+  computeElevatedHazards,
+  minHazardKm,
+  getNearestVolcano,
+  getNearestEarthquake,
+  computeSirenSig,
+  Nearest,
+} from "./zones";
+import { playEmergencySiren, stopEmergencySiren } from "./siren";
 
 export type AlertLevel = 1 | 2 | 3 | 4;
 
@@ -81,11 +91,6 @@ interface UserLocation {
   lon: number;
 }
 
-interface Nearest<T> {
-  item: T;
-  distanceKm: number;
-}
-
 /** Lokasi pantauan bebas — tempat tinggal pengguna atau titik mana pun
     yang dipilih lewat pencarian peta (desa/kecamatan/kota, bebas). */
 export interface WatchedPlace {
@@ -126,98 +131,6 @@ interface AlertContextValue {
 }
 
 const AlertContext = createContext<AlertContextValue | undefined>(undefined);
-
-function getZone(distanceKm: number) {
-  if (distanceKm <= 3) return "Zona Merah";
-  if (distanceKm <= 5) return "Zona Oranye";
-  if (distanceKm <= 8) return "Zona Kuning";
-  return "Aman";
-}
-
-/* Sirene tunggal — disimpan di level modul supaya bisa dihentikan
-   dari mana pun (tombol OFF dulunya tidak bisa mematikan suara). */
-let sirenAudio: HTMLAudioElement | null = null;
-let sirenPlaying = false;
-const sirenSubs = new Set<() => void>();
-
-function setSirenPlaying(p: boolean) {
-  if (sirenPlaying === p) return;
-  sirenPlaying = p;
-  sirenSubs.forEach((cb) => cb());
-}
-
-export function isSirenPlaying() {
-  return sirenPlaying;
-}
-
-export function subscribeSiren(cb: () => void) {
-  sirenSubs.add(cb);
-  return () => {
-    sirenSubs.delete(cb);
-  };
-}
-
-export function playEmergencySiren(loop = false) {
-  if (typeof window === "undefined") return;
-  try {
-    stopEmergencySiren();
-    const audio = new Audio("/sirine.mp3");
-    audio.volume = 0.7;
-    audio.loop = loop;
-    sirenAudio = audio;
-    audio.addEventListener("ended", () => {
-      if (sirenAudio === audio) {
-        sirenAudio = null;
-        setSirenPlaying(false);
-      }
-    });
-    setSirenPlaying(true);
-    void audio.play().catch(() => {
-      if (sirenAudio === audio) {
-        sirenAudio = null;
-        setSirenPlaying(false);
-      }
-    });
-  } catch {
-    // ignore audio errors
-  }
-}
-
-export function stopEmergencySiren() {
-  sirenAudio?.pause();
-  sirenAudio = null;
-  setSirenPlaying(false);
-}
-
-function getNearestVolcano(
-  center: [number, number],
-  volcanoes?: Volcano[]
-): Nearest<Volcano> | null {
-  let best: Nearest<Volcano> | null = null;
-  for (const v of volcanoes || []) {
-    if (v.lat == null || v.lon == null) continue;
-    const d = haversineKm(center, [v.lat, v.lon]);
-    if (!best || d < best.distanceKm) {
-      best = { item: v, distanceKm: d };
-    }
-  }
-  return best;
-}
-
-function getNearestEarthquake(
-  center: [number, number],
-  earthquakes?: Earthquake[]
-): Nearest<Earthquake> | null {
-  let best: Nearest<Earthquake> | null = null;
-  for (const e of earthquakes || []) {
-    if (!e.coordinates) continue;
-    const d = haversineKm(center, e.coordinates);
-    if (!best || d < best.distanceKm) {
-      best = { item: e, distanceKm: d };
-    }
-  }
-  return best;
-}
 
 const STORAGE_KEY = "wasspada-lokasi";
 /* Kunci localStorage versi lama — dipakai sekali untuk memindahkan lokasi
@@ -351,36 +264,11 @@ export function AlertProvider({ children }: { children: ReactNode }) {
     ? haversineKm([userLocation.lat, userLocation.lon], disasterCenter)
     : null;
 
-  /* Zona bahaya = dekat bahaya yang SEDANG naik statusnya (level ≥3).
-     Jarak ke lokasi/gunung yang statusnya Normal tidak dihitung —
-     kalau dihitung, sirene bisa bunyi padahal kondisi aman. */
-  const elevatedHazards: [number, number][] = [];
-  for (const v of volcanoes) {
-    if (v.level >= 3 && v.lat != null && v.lon != null) {
-      elevatedHazards.push([v.lat, v.lon]);
-    }
-  }
-  for (const e of earthquakes) {
-    if (
-      e.coordinates &&
-      e.magnitude != null &&
-      levelFromEarthquake(e.magnitude) >= 3
-    ) {
-      elevatedHazards.push(e.coordinates);
-    }
-  }
-  const userHazardKm =
-    userLocation && elevatedHazards.length > 0
-      ? Math.min(
-          ...elevatedHazards.map((h) =>
-            haversineKm([userLocation.lat, userLocation.lon], h)
-          )
-        )
-      : null;
-  const monitoredHazardKm =
-    elevatedHazards.length > 0
-      ? Math.min(...elevatedHazards.map((h) => haversineKm(disasterCenter, h)))
-      : null;
+  const elevatedHazards = computeElevatedHazards(volcanoes, earthquakes);
+  const userHazardKm = userLocation
+    ? minHazardKm([userLocation.lat, userLocation.lon], elevatedHazards)
+    : null;
+  const monitoredHazardKm = minHazardKm(disasterCenter, elevatedHazards);
   const monitoredZone =
     monitoredHazardKm !== null ? getZone(monitoredHazardKm) : null;
   const monitoredInDanger = monitoredZone === "Zona Merah";
@@ -399,12 +287,14 @@ export function AlertProvider({ children }: { children: ReactNode }) {
      kejadian — walau tombol suara mati. Siaga (level 3) hanya bunyi saat
      suara diaktifkan. Mematikan suara menghentikan bunyi yang sedang
      berjalan dan tidak diulang untuk kejadian yang sama. */
-  const quakeStamp = latestEarthquake?.timestamp ?? "";
-  const sirenSig = isInDangerZone
-    ? `bahaya-${alertLevel}-${isInKrb3}-${monitoredInDanger}-${quakeStamp}`
-    : audioEnabled && alertLevel >= 3
-      ? `siaga-${alertLevel}-${quakeStamp}`
-      : "";
+  const sirenSig = computeSirenSig({
+    isInDangerZone,
+    audioEnabled,
+    alertLevel,
+    isInKrb3,
+    monitoredInDanger,
+    quakeStamp: latestEarthquake?.timestamp ?? "",
+  });
   const prevSig = useRef("");
   const silencedSig = useRef<string | null>(null);
 
