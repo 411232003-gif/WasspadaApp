@@ -81,63 +81,53 @@ export function AlertControls({ className = "" }: { className?: string }) {
       </div>
 
       <div className="mt-3 space-y-2 text-[11px] text-fg-muted">
-        <p>
-          Status kesiapsiagaan diperbarui secara otomatis berdasarkan
-          informasi terbaru dari BMKG dan PVMBG.
+        <p className="font-semibold text-fg">
+          Tetap tenang. Utamakan keselamatan!
         </p>
         <p>
-          <strong className="font-semibold text-fg">
-            Sirene akan berbunyi secara otomatis jika terdeteksi adanya
-            ancaman bahaya di sekitar Anda
-          </strong>
-          , seperti aktivitas gunung api dengan status Siaga atau Awas
-          dalam jarak 3 km dari lokasi Anda, atau gempa bumi besar di
-          wilayah tersebut. Sirene tetap dapat berbunyi meskipun Anda
-          sedang mematikan suara aplikasi.
+          Sirene berbunyi karena terdapat informasi ancaman bencana yang
+          perlu Anda perhatikan. Jangan panik. Baca informasi berikut dan
+          lakukan tindakan sesuai jenis ancaman.
         </p>
-        <ul className="list-disc space-y-0.5 pl-4">
+        <p className="font-semibold text-fg">Yang harus Anda lakukan:</p>
+        <ol className="list-decimal space-y-1 pl-4">
           <li>
-            <strong className="font-semibold text-fg">Suara:</strong> Atur
-            untuk mengaktifkan atau mematikan suara notifikasi.
+            <strong className="font-semibold text-fg">Tetap tenang.</strong>{" "}
+            Jangan berdesakan, berteriak, atau menyebarkan kabar yang
+            belum jelas.
           </li>
           <li>
-            <strong className="font-semibold text-fg">Tes Sirene:</strong>{" "}
-            Coba bunyi sirene untuk memastikan fitur berjalan dengan baik.
+            <strong className="font-semibold text-fg">
+              Periksa jenis peringatan.
+            </strong>{" "}
+            Baca apakah peringatan berkaitan dengan gempa bumi, tsunami,
+            gunung api, atau bencana lainnya.
           </li>
-        </ul>
-        <p>
-          Informasi dalam aplikasi ini bersumber dari lembaga resmi
-          pemerintah, yaitu BMKG dan PVMBG.
+          <li>
+            <strong className="font-semibold text-fg">
+              Ikuti petunjuk keselamatan.
+            </strong>{" "}
+            Perhatikan instruksi evakuasi dan informasi resmi dari BMKG,
+            PVMBG, BNPB, atau BPBD.
+          </li>
+          <li>
+            <strong className="font-semibold text-fg">
+              Bantu orang di sekitar.
+            </strong>{" "}
+            Bantu anak-anak, lansia, ibu hamil, dan penyandang disabilitas
+            jika memungkinkan.
+          </li>
+          <li>
+            <strong className="font-semibold text-fg">
+              Tetap di tempat aman.
+            </strong>{" "}
+            Jangan kembali ke area berbahaya sampai ada pemberitahuan
+            resmi bahwa kondisi sudah aman.
+          </li>
+        </ol>
+        <p className="font-semibold text-fg">
+          Keselamatan Anda adalah prioritas.
         </p>
-        <p>
-          <strong className="font-semibold text-fg">
-            Jika sirene berbunyi, jangan panik!
-          </strong>{" "}
-          Tetap tenang, waspada, dan segera periksa informasi serta arahan
-          resmi melalui:
-        </p>
-        <ul className="list-disc space-y-0.5 pl-4">
-          <li>
-            <a
-              href="https://magma.esdm.go.id"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-accent underline underline-offset-2"
-            >
-              MAGMA Indonesia
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://www.bmkg.go.id"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-accent underline underline-offset-2"
-            >
-              BMKG
-            </a>
-          </li>
-        </ul>
         {isInDangerZone && (
           <p className="font-semibold text-red-400">
             Sedang ada ancaman di sekitar Anda.
